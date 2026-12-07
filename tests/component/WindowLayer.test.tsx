@@ -139,7 +139,7 @@ describe('WindowLayer', () => {
     expect(window.location.hash).toBe('#desktop');
   });
 
-  it('preserves direct Work detail content and hash while maximizing then restoring the Work window', async () => {
+  it('preserves direct Work detail content and hash while restoring and maximizing the Work window', async () => {
     installFinePointer();
     window.history.replaceState(null, '', '#work/uv-ruff-migration');
     const user = userEvent.setup();
@@ -151,7 +151,7 @@ describe('WindowLayer', () => {
       </PortfolioProvider>,
     );
 
-    await user.click(screen.getByRole('button', { name: 'Maximize Work' }));
+    expect(screen.getByRole('button', { name: 'Restore Work' })).toBeVisible();
     expect(window.location.hash).toBe('#work/uv-ruff-migration');
     expect(screen.getByRole('button', { name: 'Back to work' })).toBeVisible();
     expect(screen.getByRole('status', { name: 'portfolio state' })).toHaveTextContent('"activeWorkId":"uv-ruff-migration"');
@@ -159,6 +159,8 @@ describe('WindowLayer', () => {
     expect(window.location.hash).toBe('#work/uv-ruff-migration');
     expect(screen.getByRole('button', { name: 'Back to work' })).toBeVisible();
     expect(screen.getByRole('region', { name: 'Work' })).toHaveTextContent('The shared developer workflow became faster across the migrated repositories.');
+    await user.click(screen.getByRole('button', { name: 'Maximize Work' }));
+    expect(screen.getByRole('button', { name: 'Restore Work' })).toBeVisible();
   });
 
   it('uses existing actions for close, minimize, maximize, restore, dock recovery, and focus placement', async () => {
@@ -179,10 +181,10 @@ describe('WindowLayer', () => {
     await waitFor(() => expectFocusInFrame('Work'));
 
     const hashBeforeMaximize = window.location.hash;
-    await user.click(screen.getByRole('button', { name: 'Maximize Work' }));
     expect(screen.getByRole('button', { name: 'Restore Work' })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Restore Work' }));
-    expect(screen.getByRole('button', { name: 'Maximize Work' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Maximize Work' }));
+    expect(screen.getByRole('button', { name: 'Restore Work' })).toBeVisible();
     expect(window.location.hash).toBe(hashBeforeMaximize);
   });
 
@@ -197,7 +199,6 @@ describe('WindowLayer', () => {
     expect(screen.queryByRole('button', { name: 'Restore Work' })).toBeNull();
 
     await user.click(screen.getByRole('button', { name: 'Work' }));
-    await user.click(screen.getByRole('button', { name: 'Maximize Work' }));
     fireEvent.keyDown(screen.getByRole('button', { name: 'Close Work' }), { key: 'Escape' });
     expect(screen.getByRole('button', { name: 'Maximize Work' })).toBeVisible();
   });

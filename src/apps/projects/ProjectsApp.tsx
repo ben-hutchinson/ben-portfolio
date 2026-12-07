@@ -1,9 +1,12 @@
 import type { JSX } from 'react';
 import { usePortfolio } from '../../app/PortfolioContext';
 import { ProjectMedia } from '../../components/ProjectMedia';
+import type { ProjectId } from '../../data/models';
 import { projects } from '../../data/projects';
 import { UtilityIcon } from '../../shell/UtilityIcon';
 import styles from './ProjectsApp.module.css';
+
+const compactMediaProjects: readonly ProjectId[] = ['taskmon', 'contour', 'jotter'];
 
 export function ProjectsApp(): JSX.Element {
   const { state, dispatch } = usePortfolio();
@@ -19,11 +22,12 @@ export function ProjectsApp(): JSX.Element {
       <div className={styles.entries}>
         {projects.map((project, index) => {
           const featured = index === 0;
-          const landscape = project.id !== 'taskmon';
+          const image = 'image' in project ? project.image : undefined;
+          const singleColumn = !image || !compactMediaProjects.includes(project.id);
           const repositoryUrl = 'repositoryUrl' in project ? project.repositoryUrl : undefined;
           return (
             <section
-              className={[featured ? styles.featured : styles.compact, landscape ? styles.landscape : ''].join(' ')}
+              className={[featured ? styles.featured : styles.compact, singleColumn ? styles.singleColumn : ''].join(' ')}
               data-testid={`project-entry-${project.id}`}
               data-featured={featured || undefined}
               key={project.id}
@@ -54,7 +58,7 @@ export function ProjectsApp(): JSX.Element {
                     >
                       <UtilityIcon kind="github" />
                     </a>
-                  ) : (
+                  ) : 'repositoryPending' in project ? (
                     <button
                       className={styles.repositoryAction}
                       type="button"
@@ -64,19 +68,21 @@ export function ProjectsApp(): JSX.Element {
                     >
                       <UtilityIcon kind="github" />
                     </button>
-                  )}
+                  ) : null}
                 </div>
               </div>
-              <div className={styles.mediaArea}>
-                <a
-                  href={`${import.meta.env.BASE_URL}${project.image}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`View ${project.title} screenshot full size`}
-                >
-                  <ProjectMedia project={project} />
-                </a>
-              </div>
+              {image && (
+                <div className={styles.mediaArea}>
+                  <a
+                    href={`${import.meta.env.BASE_URL}${image}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`View ${project.title} screenshot full size`}
+                  >
+                    <ProjectMedia project={project} />
+                  </a>
+                </div>
+              )}
             </section>
           );
         })}

@@ -12,7 +12,7 @@
 
 html { background: var(--color-charcoal); }
 
-body { min-height: 100vh; margin: 0; background: var(--color-charcoal); }
+body { min-height: 100vh; min-height: 100dvh; margin: 0; background: var(--color-charcoal); }
 
 button, a { font: inherit; }
 
@@ -22,7 +22,7 @@ button { cursor: pointer; }
 
 :focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
 
-#root { min-height: 100vh; }
+#root { min-height: 100vh; min-height: 100dvh; }
 
 .srOnly {
   position: absolute;

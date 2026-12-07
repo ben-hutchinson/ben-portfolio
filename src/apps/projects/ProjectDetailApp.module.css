@@ -3,11 +3,15 @@
 .header { padding: clamp(var(--space-4), 3vw, var(--space-6)); border: var(--border-heavy) solid var(--color-ink); background: var(--color-yellow); box-shadow: var(--shadow-hard); }
 .header p { margin: 0 0 var(--space-2); font-size: .72rem; font-weight: 950; letter-spacing: .08em; text-transform: uppercase; }
 .header h1 { margin: 0; font-family: var(--font-display); font-size: clamp(2.7rem, 7vw, 5.7rem); font-weight: 950; letter-spacing: -.07em; line-height: .86; text-transform: uppercase; }
+.preview { min-width: 0; margin: 0; }
+.preview figcaption { margin-top: var(--space-2); color: var(--color-muted); font-size: .8rem; }
+.detail[data-project-detail='jotter'] .preview { max-width: 43rem; }
 .evidence { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(14rem, .7fr); border-top: var(--border-heavy) solid var(--color-ink); }
 .evidence section { padding: var(--space-4); border-bottom: var(--border-width) solid var(--color-ink); }
 .evidence section + section { border-left: var(--border-width) solid var(--color-ink); background: var(--color-mint); }
-.evidence h2 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-size: 1.2rem; text-transform: uppercase; }
-.evidence p { max-width: 70ch; margin: 0; font-weight: 700; line-height: 1.55; }
+.planned { padding: var(--space-4); border-bottom: var(--border-width) solid var(--color-ink); }
+.evidence h2, .planned h2 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-size: 1.2rem; text-transform: uppercase; }
+.evidence p, .planned p { max-width: 70ch; margin: 0; font-weight: 700; line-height: 1.55; }
 .evidence ul { display: flex; margin: 0; padding: 0; gap: var(--space-2); flex-wrap: wrap; list-style: none; }
 .evidence li { padding: .28rem .55rem; border: var(--border-width) solid var(--color-ink); background: var(--color-paper); font-size: .72rem; font-weight: 900; }
 .actions { display: flex; padding: var(--space-3); border: var(--border-heavy) solid var(--color-ink); background: var(--color-orange); gap: var(--space-3); flex-wrap: wrap; box-shadow: var(--shadow-hard-small); }

@@ -15,6 +15,9 @@
   object-fit: contain;
 }
 
+.frame[data-pixel-art] { width: min(100%, 22rem); }
+.frame[data-pixel-art] .image { width: 100%; image-rendering: pixelated; }
+
 .fallback {
   display: grid;
   min-height: 12rem;

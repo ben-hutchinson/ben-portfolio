@@ -16,6 +16,7 @@ export interface WindowFrameProps {
   readonly zIndex: number;
   readonly isFocused: boolean;
   readonly isMaximized: boolean;
+  readonly fillsWorkspace?: boolean;
   readonly dragEnabled: boolean;
   readonly onFocus: () => void;
   readonly onPositionChange: (position: Point) => void;
@@ -35,6 +36,7 @@ export function WindowFrame({
   zIndex,
   isFocused,
   isMaximized,
+  fillsWorkspace = false,
   dragEnabled,
   onFocus,
   onPositionChange,
@@ -54,13 +56,13 @@ export function WindowFrame({
     onPositionChange,
   });
   const stopControlPointer = (event: ReactPointerEvent<HTMLButtonElement>) => event.stopPropagation();
-  const frameStyle = isMaximized
+  const frameStyle = isMaximized || !dragEnabled
     ? { zIndex }
     : {
         zIndex,
         width: constrainedSize.width || undefined,
         height: constrainedSize.height || undefined,
-        transform: dragEnabled ? `translate(${position.x}px, ${position.y}px)` : undefined,
+        transform: `translate(${position.x}px, ${position.y}px)`,
       };
 
   return (
@@ -70,7 +72,8 @@ export function WindowFrame({
       data-window-id={appId}
       data-focused={isFocused || undefined}
       data-maximized={isMaximized || undefined}
-      data-drag-enabled={dragEnabled || undefined}
+      data-workspace={fillsWorkspace || undefined}
+      data-drag-enabled={(dragEnabled && !isMaximized) || undefined}
       data-dragging={drag.isDragging || undefined}
       style={frameStyle}
       onFocusCapture={onFocus}

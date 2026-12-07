@@ -95,7 +95,7 @@ function focusFrameHeading(appId: AppId): void {
   (heading ?? firstControl)?.focus();
 }
 
-export function WindowLayer(): JSX.Element {
+export function WindowLayer({ expandedSection = false }: { readonly expandedSection?: boolean }): JSX.Element {
   const { state, dispatch } = usePortfolio();
   const layerRef = useRef<HTMLDivElement>(null);
   const stateRef = useRef(state);
@@ -113,7 +113,7 @@ export function WindowLayer(): JSX.Element {
   const renderedAppIds = activeRouteAppId === null
     ? allVisibleIds
     : [activeRouteAppId, ...allVisibleIds.filter((appId) => appId !== activeRouteAppId)];
-  const activeDisplayedIds = desktopCapable
+  const activeDisplayedIds = desktopCapable && !expandedSection
     ? allVisibleIds
     : allVisibleIds.filter((appId) => appId === state.focusedAppId).slice(0, 1);
   const displayedIds = activeDisplayedIds.length > 0
@@ -229,6 +229,7 @@ export function WindowLayer(): JSX.Element {
       className={styles.layer}
       data-desktop-windows={desktopCapable || undefined}
       data-mobile-windows={!desktopCapable || undefined}
+      data-expanded-section={expandedSection || undefined}
       ref={layerRef}
     >
       {renderedAppIds.map((appId) => {
@@ -246,6 +247,7 @@ export function WindowLayer(): JSX.Element {
             zIndex={state.windowOrder.indexOf(appId) + 1}
             isFocused={state.focusedAppId === appId}
             isMaximized={isMaximized}
+            fillsWorkspace={expandedSection && isMaximized}
             dragEnabled={desktopCapable}
             onFocus={() => dispatch({ type: 'FOCUS_WINDOW', appId })}
             onPositionChange={(position) => dispatch({ type: 'MOVE_WINDOW', appId, position })}
@@ -260,7 +262,7 @@ export function WindowLayer(): JSX.Element {
           </WindowFrame>
         );
       })}
-      <div className={styles.utilities}>
+      {!expandedSection && <div className={styles.utilities}>
         <button
           className={styles.resetButton}
           type="button"
@@ -269,7 +271,7 @@ export function WindowLayer(): JSX.Element {
         >
           Reset layout
         </button>
-      </div>
+      </div>}
     </div>
   );
 }

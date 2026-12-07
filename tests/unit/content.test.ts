@@ -12,7 +12,7 @@ const canonicalMigrationSentence =
 
 const supportedAppIds: readonly AppId[] = ['about', 'work', 'career', 'projects', 'contact'];
 const expectedCareerIds: readonly CareerStageId[] = ['graduate', 'observability', 'associate', 'skao'];
-const expectedProjectIds = ['trivialise', 'pokeleximon', 'safelog', 'taskmon', 'annot8'];
+const expectedProjectIds = ['trivialise', 'pokeleximon', 'safelog', 'taskmon', 'annot8', 'contour', 'retropie-console-hub', 'jotter'];
 const allowedCareerAccents = ['orange', 'yellow', 'blue', 'mint'];
 const supportedProjectHashes = [
   '#projects/trivialise',
@@ -20,6 +20,9 @@ const supportedProjectHashes = [
   '#projects/safelog',
   '#projects/taskmon',
   '#projects/annot8',
+  '#projects/contour',
+  '#projects/retropie-console-hub',
+  '#projects/jotter',
 ];
 
 type ProjectRecord = (typeof projectData.projects)[number] & {
@@ -98,7 +101,6 @@ describe('canonical portfolio content', () => {
     expect(supportedAppIds).toEqual(['about', 'work', 'career', 'projects', 'contact']);
     expect(WINDOW_APP_ORDER).toEqual(['about', 'work', 'career', 'projects', 'contact']);
     expect(expectedCareerIds).toEqual(['graduate', 'observability', 'associate', 'skao']);
-    expect(expectedProjectIds).toEqual(['trivialise', 'pokeleximon', 'safelog', 'taskmon', 'annot8']);
   });
 
   it('keeps career stages unique, ordered, and complete', () => {
@@ -129,7 +131,7 @@ describe('canonical portfolio content', () => {
   it('uses base-safe project asset paths for the configured Vite deployment base', () => {
     for (const project of projects) {
       for (const asset of [
-        project.image,
+        ...('image' in project ? [project.image] : []),
         ...(project.trailer
           ? [project.trailer.src, project.trailer.poster, project.trailer.captions]
           : []),
@@ -159,6 +161,7 @@ describe('canonical portfolio content', () => {
   it('gives every project its own data-backed catalogue category', () => {
     expect(projects.map(({ category }) => category)).toEqual([
       'Featured build', 'Full-stack puzzle app', 'Focused utility', 'Mini project', 'Working prototype / 5 November 2026',
+      'Custom watch face', 'EmulationStation theme', 'Native macOS app',
     ]);
   });
 
