@@ -61,7 +61,7 @@ test.describe('window system desktop', () => {
     await expect(workDock).toBeFocused();
     await workDock.click();
     await expect(page.locator(workFrame).locator('[data-window-title]')).toBeFocused();
-    await page.getByRole('button', { name: 'Maximize Work' }).click();
+    await expect(page.getByRole('button', { name: 'Restore Work' })).toBeVisible();
     await page.locator(workFrame).getByRole('button', { name: 'Close Work' }).focus();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('button', { name: 'Maximize Work' })).toBeVisible();
@@ -95,6 +95,7 @@ test.describe('window system mobile', () => {
     expect(after?.x).toBe(before?.x);
     expect(after?.y).toBe(before?.y);
     await expect(page.getByTestId('micro-terminal')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Close Work' }).click();
     await expect(page.locator(resetLayout)).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     expect(before).not.toBeNull();

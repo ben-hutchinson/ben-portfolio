@@ -105,7 +105,7 @@ describe('recruiter-first Desktop', () => {
 
     await user.click(screen.getByRole('button', { name: 'Open Work' }));
     expect(readState()).toMatchObject({ route: { kind: 'work' }, focusedAppId: 'work' });
-    await user.click(screen.getByRole('button', { name: 'Open About' }));
+    await user.click(screen.getByRole('button', { name: 'About' }));
     expect(readState()).toMatchObject({ route: { kind: 'work' }, focusedAppId: 'about' });
     await user.click(screen.getByRole('button', { name: 'Open Career' }));
     expect(readState()).toMatchObject({ route: { kind: 'career' }, focusedAppId: 'career' });

@@ -24,7 +24,12 @@ export function ProjectDetailApp(): JSX.Element | null {
         <p>Personal project / {project.id}</p>
         <h1 id="project-detail-title">{project.title}</h1>
       </header>
-      <ProjectMedia key={project.id} project={project} />
+      {project.image && (
+        <figure className={styles.preview}>
+          <ProjectMedia key={project.id} project={project} />
+          {'imageCaption' in project && <figcaption>{project.imageCaption}</figcaption>}
+        </figure>
+      )}
       <ProjectTrailer key={`${project.id}-trailer`} project={project} />
       <div className={styles.evidence}>
         <section>
@@ -37,9 +42,17 @@ export function ProjectDetailApp(): JSX.Element | null {
         </section>
       </div>
       {project.id === 'annot8' && <Annot8CaseStudy />}
-      <footer className={styles.actions} aria-label={`${project.title} links`}>
-        {project.links.map((link) => <a aria-label={link.label} href={link.href} target="_blank" rel="noreferrer noopener" key={`${link.label}-${link.href}`}>{link.label} ↗</a>)}
-      </footer>
+      {'nextSteps' in project && (
+        <section className={styles.planned}>
+          <h2>Planned work</h2>
+          <p>{project.nextSteps}</p>
+        </section>
+      )}
+      {project.links.length > 0 && (
+        <footer className={styles.actions} aria-label={`${project.title} links`}>
+          {project.links.map((link) => <a aria-label={link.label} href={link.href} target="_blank" rel="noreferrer noopener" key={`${link.label}-${link.href}`}>{link.label} ↗</a>)}
+        </footer>
+      )}
     </article>
   );
 }

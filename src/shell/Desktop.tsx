@@ -6,17 +6,17 @@ import styles from './Desktop.module.css';
 
 const SHORTCUT_APP_IDS: readonly DesktopShortcutAppId[] = ['about', 'career', 'work'];
 
-export function Desktop() {
+export function Desktop({ expandedSection }: { readonly expandedSection: boolean }) {
   const showShortcuts = useMediaQuery('(min-width: 768px) and (pointer: fine)');
 
   return (
-    <div className={styles.desktop}>
-      {showShortcuts ? (
+    <div className={styles.desktop} data-expanded-section={expandedSection || undefined}>
+      {showShortcuts && !expandedSection ? (
         <div className={styles.shortcuts} aria-label="Desktop shortcuts">
           {SHORTCUT_APP_IDS.map((appId) => <DesktopShortcut appId={appId} key={appId} />)}
         </div>
       ) : null}
-      <WindowLayer />
+      <WindowLayer expandedSection={expandedSection} />
       <MicroTerminal />
     </div>
   );

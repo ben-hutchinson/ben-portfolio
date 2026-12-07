@@ -46,6 +46,9 @@
   display: none;
 }
 
+.layer[data-expanded-section] { flex: 1 1 auto; min-height: 0; }
+.layer[data-expanded-section] [data-window-id]:not([data-maximized]) { display: none; }
+
 @media (pointer: coarse), (pointer: none) {
   .layer:not([data-desktop-windows]) [data-window-id]:not([data-focused='true']) {
     display: none;

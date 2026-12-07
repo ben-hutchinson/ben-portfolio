@@ -151,15 +151,16 @@ export function portfolioReducer(state: PortfolioState, action: PortfolioAction)
       const workId = action.route.kind === 'workDetail'
         ? action.route.workId
         : action.route.kind === 'work' ? null : state.activeWorkId;
-      const maximizedAppId = state.maximizedAppId === target ? target : null;
+      const maximizedAppId = target === 'work' || target === 'projects' || state.maximizedAppId === target ? target : null;
       return openAndFocus(state, target, action.route, maximizedAppId, projectId, workId);
     }
     case 'OPEN_APP': {
       const route = routeForOpen(state, action.appId);
       const projectId = action.appId === 'projects' ? null : state.activeProjectId;
       const workId = action.appId === 'work' ? null : state.activeWorkId;
-      const maximizedAppId = state.maximizedAppId === action.appId ? action.appId : null;
-      return openAndFocus(state, action.appId, route, maximizedAppId, projectId, workId);
+      const { appId } = action;
+      const maximizedAppId = appId === 'work' || appId === 'projects' || state.maximizedAppId === appId ? appId : null;
+      return openAndFocus(state, appId, route, maximizedAppId, projectId, workId);
     }
     case 'FOCUS_WINDOW': {
       if (!state.openAppIds.includes(action.appId) || state.minimizedAppIds.includes(action.appId)) return state;
@@ -239,7 +240,7 @@ export function portfolioReducer(state: PortfolioState, action: PortfolioAction)
         state,
         'projects',
         { kind: 'project', projectId: action.projectId },
-        state.maximizedAppId === 'projects' ? 'projects' : null,
+        'projects',
         action.projectId,
       );
     case 'SELECT_WORK':
@@ -248,7 +249,7 @@ export function portfolioReducer(state: PortfolioState, action: PortfolioAction)
         state,
         'work',
         { kind: 'workDetail', workId: action.workId },
-        state.maximizedAppId === 'work' ? 'work' : null,
+        'work',
         state.activeProjectId,
         action.workId,
       );

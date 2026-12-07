@@ -8,13 +8,39 @@ test.describe('Work.app', () => {
     test.skip(testInfo.project.name !== 'Chromium', 'Focused Work acceptance runs in Chromium.');
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto('./#work/uv-ruff-migration');
-    await page.getByRole('button', { name: 'Maximize Work' }).click();
+    await expect(page.getByRole('button', { name: 'Restore Work' })).toBeVisible();
     await expect(page).toHaveURL(/#work\/uv-ruff-migration$/);
     await expect(page.getByRole('button', { name: 'Back to work' })).toBeVisible();
     await page.getByRole('button', { name: 'Restore Work' }).click();
     await expect(page).toHaveURL(/#work\/uv-ruff-migration$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Python Dependency Migration' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Back to work' })).toBeVisible();
+    await page.getByRole('button', { name: 'Maximize Work' }).click();
+    await expect(page.getByRole('button', { name: 'Restore Work' })).toBeVisible();
+  });
+
+  test('fills the viewport between the menu and dock on Work and Projects routes', async ({ page }, testInfo) => {
+    test.skip(!['Chromium', 'WebKit', 'mobile-Safari'].includes(testInfo.project.name), 'Workspace geometry runs in Chromium and WebKit.');
+    const mobile = { width: 390, height: 844 };
+    const viewports = testInfo.project.name === 'mobile-Safari' ? [mobile] : [{ width: 1720, height: 860 }, mobile];
+    for (const viewport of viewports) {
+      await page.setViewportSize(viewport);
+      await page.goto('./#desktop');
+      for (const label of ['Work', 'Projects']) {
+        await page.getByRole('navigation', { name: 'Portfolio applications' }).getByRole('button', { name: label }).click();
+        const frame = page.locator(`[data-window-id="${label.toLowerCase()}"]`);
+        await expect(frame).toHaveAttribute('data-maximized', 'true');
+        const bounds = await frame.boundingBox();
+        const menu = await page.getByRole('banner').boundingBox();
+        const dock = await page.getByRole('contentinfo').boundingBox();
+        expect(bounds).not.toBeNull();
+        expect(bounds?.x).toBeCloseTo(0, 0);
+        expect(bounds?.width).toBeCloseTo(viewport.width, 0);
+        expect(bounds?.y).toBeCloseTo((menu?.y ?? 0) + (menu?.height ?? 0), 0);
+        expect((bounds?.y ?? 0) + (bounds?.height ?? 0)).toBeCloseTo(dock?.y ?? 0, 0);
+        expect((dock?.y ?? 0) + (dock?.height ?? 0)).toBeCloseTo(viewport.height, 0);
+      }
+    }
   });
 
   test('supports direct catalogue/detail loading, reload, click, keyboard and browser history at desktop and mobile widths', async ({ page }, testInfo) => {

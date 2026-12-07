@@ -34,9 +34,10 @@ describe('Projects application', () => {
     expect(within(frame).getByRole('heading', { level: 1, name: 'Engineering projects' })).toBeVisible();
     expect(within(frame).getByTestId('project-entry-trivialise')).toHaveAttribute('data-featured', 'true');
     expect(within(frame).getByTestId('project-entry-safelog')).not.toHaveAttribute('data-featured');
-    expect(frame).toHaveTextContent(/Personal systems\s*\/\s*0?5/);
+    expect(frame).toHaveTextContent(/Personal systems\s*\/\s*08/);
     expect(within(frame).getAllByTestId(/^project-entry-/).map((entry) => entry.dataset.testid)).toEqual([
       'project-entry-trivialise', 'project-entry-pokeleximon', 'project-entry-safelog', 'project-entry-taskmon', 'project-entry-annot8',
+      'project-entry-contour', 'project-entry-retropie-console-hub', 'project-entry-jotter',
     ]);
     for (const project of projects) {
       expect(within(frame).getByRole('heading', { name: project.title })).toBeVisible();
@@ -44,12 +45,18 @@ describe('Projects application', () => {
       const entry = within(frame).getByTestId(`project-entry-${project.id}`);
       expect(entry).toHaveTextContent(project.category);
       if (project.id !== 'trivialise') expect(entry).not.toHaveAttribute('data-featured');
+      if (!('image' in project)) {
+        expect(within(entry).queryByRole('img')).not.toBeInTheDocument();
+        expect(within(entry).queryByRole('link', { name: /screenshot/i })).not.toBeInTheDocument();
+        continue;
+      }
       const fullSize = within(entry).getByRole('link', { name: `View ${project.title} screenshot full size` });
       expect(fullSize).toHaveAttribute('href', `${import.meta.env.BASE_URL}${project.image}`);
       expect(fullSize).toHaveAttribute('target', '_blank');
       expect(fullSize).toHaveAttribute('rel', expect.stringContaining('noopener'));
       expect(fullSize).toHaveAttribute('rel', expect.stringContaining('noreferrer'));
-      expect(within(fullSize).getByRole('img', { name: `${project.title} project interface` })).toBeVisible();
+      const alt = 'imageAlt' in project ? project.imageAlt : `${project.title} project interface`;
+      expect(within(fullSize).getByRole('img', { name: alt })).toBeVisible();
       expect(fullSize).toHaveTextContent(/^$/);
       expect(within(entry).queryByText(/View full-size screenshot/)).not.toBeInTheDocument();
     }

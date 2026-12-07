@@ -2,7 +2,7 @@ export type AppId = 'about' | 'work' | 'career' | 'projects' | 'contact';
 
 export type CareerStageId = 'graduate' | 'observability' | 'associate' | 'skao';
 
-export type ProjectId = 'pokeleximon' | 'safelog' | 'trivialise' | 'taskmon' | 'annot8';
+export type ProjectId = 'pokeleximon' | 'safelog' | 'trivialise' | 'taskmon' | 'annot8' | 'contour' | 'retropie-console-hub' | 'jotter';
 
 export interface CareerStage {
   id: CareerStageId;
@@ -25,10 +25,14 @@ export interface Project {
   category: string;
   title: string;
   blurb: string;
-  image: string;
+  image?: string;
+  imageAlt?: string;
+  imageCaption?: string;
   repositoryUrl?: `https://github.com/${string}`;
+  repositoryPending?: true;
   tags: readonly string[];
   links: readonly ExternalLink[];
+  nextSteps?: string;
   trailer?: {
     readonly src: string;
     readonly poster: string;
