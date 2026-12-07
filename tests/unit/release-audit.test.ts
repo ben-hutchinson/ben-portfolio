@@ -22,10 +22,10 @@ const darwinVisualBaselines = {
   'desktop-390x844.png': '1931151d373366bb24aa75b1480394b082c323e941095cc74f4e1989a21e8d03',
 } as const;
 const linuxVisualBaselines = {
-  'career-1440x1000.png': '28266bc85a64606c805339cdb79d194fb27956f6e0c9045b84ad117a3a409486',
-  'career-390x844.png': '5498cfae3f9a4efa33147a8d04abb178fd2f323a74011b6e24e5e47a29a195e8',
-  'desktop-1440x1000.png': 'cbb687bcc23b1d388f575b3edc37cea06be4c980b47acf7f830f50a9030aae4c',
-  'desktop-390x844.png': 'fa8c11d76b765434c7bb2539cdf07043ed5005a64621af24cb99eccad606e9c8',
+  'career-1440x1000.png': 'd4a51a6ff7df80fff544913ac80ae01ffabcb60b4050b6a0d797d429d1ed342c',
+  'career-390x844.png': 'cef92ae85d4442405335a1babbb1c039aedb0d20cbb964cdd427aac7bf6da4df',
+  'desktop-1440x1000.png': '998b62c9748b9ae76007efeb306fcb08834c6e9d657fc340d59e33c8c09896b6',
+  'desktop-390x844.png': '6abd41e29a55313b04c03ddea479534918bfec3c4282acc6825162f70e7c4c63',
 } as const;
 const approvedActionPins = [
   'actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4',
