@@ -99,9 +99,9 @@ export const projects = [
     title: 'Jotter',
     blurb:
       'I built Jotter because I wanted a focused place to write and format notes on my Mac without a subscription or uploading sensitive material. It’s a native, local-only app with rich-text editing, nested folders, and search. I can attach an existing meeting transcript to a note, and library search includes the transcript text so I can find a discussion alongside my own notes.',
-    image: 'assets/ui/project-jotter.jpg',
-    imageAlt: 'Jotter design preview in the Space theme, showing folders, a list of sample notes, and the rich-text editor',
-    imageCaption: 'Design preview with sample notes.',
+    image: 'assets/ui/project-jotter-native.jpg',
+    imageAlt: 'Native Jotter in the Space theme, with meeting notes and a timestamped transcript open side by side',
+    imageCaption: 'Jotter on macOS with a sample meeting transcript open.',
     tags: ['Swift', 'SwiftUI', 'AppKit'],
     links: [],
     nextSteps: 'I plan to build a Dot-inspired AI assistant to help recall details from past notes and follow up on action items.',
