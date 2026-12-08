@@ -6,7 +6,7 @@ import { projects } from '../../data/projects';
 import { UtilityIcon } from '../../shell/UtilityIcon';
 import styles from './ProjectsApp.module.css';
 
-const compactMediaProjects: readonly ProjectId[] = ['taskmon', 'contour', 'jotter'];
+const compactMediaProjects: readonly ProjectId[] = ['taskmon', 'contour'];
 
 export function ProjectsApp(): JSX.Element {
   const { state, dispatch } = usePortfolio();
