@@ -1,3 +1,4 @@
+import { AppIcon } from './AppIcon';
 import type { JSX, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import type { AppId } from '../data/models';
 import type { Point } from '../app/portfolioState';
@@ -87,19 +88,9 @@ export function WindowFrame({
         onPointerDown={drag.onTitleBarPointerDown}
       >
         {titleIsHeading
-          ? <h2 className={styles.title} id={titleId} data-window-title tabIndex={-1}>{title}</h2>
-          : <div className={styles.title} id={titleId} data-window-title tabIndex={-1}>{title}</div>}
+          ? <h2 className={styles.title} id={titleId} data-window-title tabIndex={-1}><AppIcon appId={appId} />{title}</h2>
+          : <div className={styles.title} id={titleId} data-window-title tabIndex={-1}><AppIcon appId={appId} />{title}</div>}
         <div className={styles.controls}>
-          <button
-            className={styles.control}
-            type="button"
-            aria-label={`Close ${title}`}
-            data-window-control="close"
-            onPointerDown={stopControlPointer}
-            onClick={onClose}
-          >
-            <span aria-hidden="true">×</span>
-          </button>
           <button
             className={styles.control}
             type="button"
@@ -108,9 +99,9 @@ export function WindowFrame({
             onPointerDown={stopControlPointer}
             onClick={onMinimize}
           >
-            <span aria-hidden="true">−</span>
+            <svg width="18" height="18" aria-hidden="true"><path stroke="currentColor" strokeWidth="3" d="M1 14H17" /></svg>
           </button>
-          <button
+          {dragEnabled && <button
             className={styles.control}
             type="button"
             aria-label={`${isMaximized ? 'Restore' : 'Maximize'} ${title}`}
@@ -118,7 +109,19 @@ export function WindowFrame({
             onPointerDown={stopControlPointer}
             onClick={onMaximize}
           >
-            <span aria-hidden="true">{isMaximized ? '◱' : '□'}</span>
+            <svg width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <path d={isMaximized ? 'M2 6h10v10H2zM6 6V2h10v10h-4' : 'M2 2h14v14H2z'} />
+            </svg>
+          </button>}
+          <button
+            className={styles.control}
+            type="button"
+            aria-label={`Close ${title}`}
+            data-window-control="close"
+            onPointerDown={stopControlPointer}
+            onClick={onClose}
+          >
+            <svg width="18" height="18" aria-hidden="true"><path stroke="currentColor" strokeWidth="3" d="M2 2l14 14M2 16 16 2" /></svg>
           </button>
         </div>
       </div>

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 
+export const DESKTOP_QUERY = '(min-width: 1000px) and (pointer: fine)';
+
 function matchesMediaQuery(query: string): boolean {
   return typeof window !== 'undefined'
     && typeof window.matchMedia === 'function'

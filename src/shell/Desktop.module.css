@@ -12,56 +12,34 @@
 
 .shortcuts {
   position: absolute;
-  top: var(--space-5);
-  left: var(--space-4);
-  z-index: 4;
-  display: flex;
-  width: 7rem;
-  gap: var(--space-4);
-  flex-direction: column;
+  top: clamp(20px, 5vh, 60px);
+  left: 12px;
+  display: grid;
+  gap: clamp(16px, 4vh, 42px);
+  width: 92px;
+  z-index: 1;
 }
-
 .shortcut {
   display: grid;
-  width: 100%;
+  justify-items: center;
+  gap: 8px;
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--color-ink);
-  font-size: 0.66rem;
-  font-weight: 900;
-  justify-items: start;
-  text-align: left;
+  font-weight: 850;
 }
-
-.shortcutTile {
-  position: relative;
-  display: grid;
-  width: 3.15rem;
-  min-height: 3.15rem;
-  border: var(--border-width) solid var(--color-ink);
-  border-radius: var(--radius-control);
-  background: var(--color-paper);
-  box-shadow: var(--shadow-hard-small);
-  font-family: var(--font-display);
-  font-size: 1.3rem;
-  font-weight: 950;
-  place-items: center;
-}
-
+.shortcutTile { filter: drop-shadow(3px 3px 0 var(--color-ink)); }
+.shortcutTile svg { display: block; width: clamp(54px, 5vw, 76px); height: auto; }
 .shortcutName {
-  margin-top: var(--space-2);
-  letter-spacing: -0.04em;
-  line-height: 1.15;
+  padding: 2px 10px;
+  background: var(--color-paper);
+  border: 2px solid;
+  border-radius: 4px;
 }
-
-.shortcut:hover .shortcutTile,
-.shortcut:focus-visible .shortcutTile {
-  background: var(--color-yellow);
-  transform: translate(-1px, -1px);
-}
-
-@media (max-width: 767px), (pointer: coarse), (pointer: none) {
+.shortcut:hover .shortcutName, .shortcut:focus-visible .shortcutName { background: var(--color-yellow); }
+.shortcut:active .shortcutTile { transform: translate(3px, 3px); filter: none; }
+@media (max-width: 999px), (pointer: coarse), (pointer: none) {
   .desktop {
     min-height: 0;
     padding: var(--space-3);

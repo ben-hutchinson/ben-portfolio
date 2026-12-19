@@ -99,10 +99,11 @@ describe('command suggestions with canonical portfolio data', () => {
     expect(commands(get('project '))).toEqual([
       'project trivialise', 'project pokeleximon', 'project safelog', 'project taskmon', 'project annot8', 'project contour',
     ]);
-    expect(commands(get('work '))).toEqual(['work uv-ruff-migration', 'work skao-software-catalogue']);
+    expect(commands(get('work '))).toEqual(['work uv-ruff-migration', 'work skao-software-catalogue', 'work ska-dashboard-tool']);
     expect(get('  PROJECT   ')).toEqual(get('project '));
     expect(get('  WoRK   ')).toEqual(get('work '));
     expect(commands(get('project task'))).toEqual(['project taskmon']);
+    expect(commands(get('work dashboard'))).toEqual(['work ska-dashboard-tool']);
     expect(commands(get('work catalog'))).toEqual(['work skao-software-catalogue']);
   });
 

@@ -20,12 +20,12 @@ afterEach(() => {
 });
 
 describe('Dock', () => {
-  it('keeps the five application buttons and CV control in the stable dock order', () => {
+  it('keeps the five application buttons in the stable dock order', () => {
     renderDock();
 
     const controls = screen.getAllByRole('button').map((control) => control.textContent?.trim());
     expect(controls).toEqual(['About', 'Work', 'Career', 'Projects', 'Contact']);
-    expect(screen.getByRole('link', { name: /download cv/i })).toBeVisible();
+    expect(screen.queryByRole('link', { name: /download cv/i })).toBeNull();
   });
 
   it('maps every application control through the shared reducer and exposes an ARIA active state', async () => {
@@ -51,23 +51,33 @@ describe('Dock', () => {
     expect(window.location.hash).toBe('#contact');
   });
 
+  it.each([
+    ['Work', '#work/uv-ruff-migration'],
+    ['Projects', '#projects/safelog'],
+  ])('restores the last %s detail when switching apps', async (name, hash) => {
+    const user = userEvent.setup();
+    renderDock(hash);
+    const app = screen.getByRole('button', { name });
+    await user.click(screen.getByRole('button', { name: 'Career' }));
+    expect(app).toHaveAttribute('data-state', 'open');
+    await user.click(app);
+    expect(window.location.hash).toBe(hash);
+    expect(app).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('keeps dock controls reachable in their visual reading order by keyboard', async () => {
     const user = userEvent.setup();
     renderDock();
 
-    for (const name of ['About', 'Work', 'Career', 'Projects', 'Contact', 'GitHub', 'LinkedIn', 'Download CV']) {
+    for (const name of ['About', 'Work', 'Career', 'Projects', 'Contact', 'GitHub', 'LinkedIn']) {
       await user.tab();
-      expect(screen.getByRole(name === 'Download CV' || name === 'GitHub' || name === 'LinkedIn' ? 'link' : 'button', { name })).toHaveFocus();
+      expect(screen.getByRole(name === 'GitHub' || name === 'LinkedIn' ? 'link' : 'button', { name })).toHaveFocus();
     }
   });
 
-  it('provides a base-safe CV download and verified safe external profile links', () => {
+  it('provides verified safe external profile links', () => {
     vi.stubEnv('BASE_URL', '/ben-portfolio/');
     renderDock();
-
-    const cv = screen.getByRole('link', { name: /download cv/i });
-    expect(cv).toHaveAttribute('href', '/ben-portfolio/cv/ben-hutchinson-cv.pdf');
-    expect(cv).toHaveAttribute('download', expect.stringMatching(/ben-hutchinson.*cv/i));
 
     for (const name of ['GitHub', 'LinkedIn']) {
       const link = screen.getByRole('link', { name: new RegExp(name, 'i') });

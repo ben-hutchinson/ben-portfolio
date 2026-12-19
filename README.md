@@ -59,6 +59,8 @@ The application uses React and TypeScript with Vite. Component-specific styling 
 
 ## Static GitHub Pages deployment
 
+[ben-hutchinson.is-a.dev](https://ben-hutchinson.is-a.dev/) redirects to [the GitHub Pages desktop](https://ben-hutchinson.github.io/ben-portfolio/#desktop). The [is-a.dev registration](https://github.com/is-a-dev/register/pull/65894) uses a URL record. Leave the Pages custom domain field empty while this redirect is active.
+
 Vite builds with the exact `/ben-portfolio/` base path. Internal static URLs are generated from that base (or imported modules), and navigation is hash-based, so direct links do not need server rewrites. The deployed artifact is `dist` only; core content has no runtime content API.
 
 The quality workflow runs before the Pages artifact is uploaded. GitHub Pages deployment is restricted to the default `master` branch and publishes the verified `dist` artifact with no server rewrites or runtime content API.

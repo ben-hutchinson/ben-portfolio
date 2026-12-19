@@ -39,11 +39,11 @@ export const DEFAULT_WINDOW_POSITIONS: Readonly<Record<AppId, Point>> = {
 export function createInitialPortfolioState(): PortfolioState {
   return {
     route: { kind: 'desktop' },
-    openAppIds: ['about', 'work'],
+    openAppIds: ['about'],
     focusedAppId: 'about',
     minimizedAppIds: [],
     maximizedAppId: null,
-    windowOrder: ['work', 'about'],
+    windowOrder: ['about'],
     windowPositions: DEFAULT_WINDOW_POSITIONS,
     activeCareerStageId: 'graduate',
     activeProjectId: null,

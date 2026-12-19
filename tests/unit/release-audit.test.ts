@@ -16,10 +16,10 @@ const releaseInputSha256 = {
   'index.html': 'a3c6b6a4c021ff9480dc4effafc4fb581ea6d875088cce8039b6077ee47c210d',
 } as const;
 const darwinVisualBaselines = {
-  'career-1440x1000.png': '2f795c90f90bf7906d1861c8b02146e600d832a738f98b09bb093fe332395bb9',
-  'career-390x844.png': 'd9e733d17c095c7b5118583ad3c918fd1cf04444828f0783a170ad1db91be2dd',
-  'desktop-1440x1000.png': '9edce5b1cf9bbbc685d97b81c5414e329159a5c045836cc1e750d83a42225644',
-  'desktop-390x844.png': '1931151d373366bb24aa75b1480394b082c323e941095cc74f4e1989a21e8d03',
+  'career-1440x1000.png': '9343f66ce4847976d1a0943c1ff184e44387a5fb6d00812ac8659de85c63514b',
+  'career-390x844.png': 'd64f75cfed88096833bfb044441876fe28190a94397af4c55347051895104ce0',
+  'desktop-1440x1000.png': '424cb0c1ec71a9877963da33e2129ead5ce76d56650b49810e2f86b8bda2ef5a',
+  'desktop-390x844.png': '647ff66f14c5062623dafda2cf982dd3bdcc45c405fc660207a31e464d6e245c',
 } as const;
 const linuxVisualBaselines = {
   'career-1440x1000.png': 'd4a51a6ff7df80fff544913ac80ae01ffabcb60b4050b6a0d797d429d1ed342c',
@@ -41,8 +41,13 @@ const interSourceSha256 = {
 } as const;
 
 async function trackedFiles(): Promise<readonly string[]> {
-  const { stdout } = await execFileAsync('git', ['ls-files'], { cwd: repositoryRoot });
-  return stdout.split('\n').filter(Boolean);
+  // Unstaged removals remain in the index until staged, but are absent from the build.
+  const [{ stdout }, { stdout: removed }] = await Promise.all([
+    execFileAsync('git', ['ls-files'], { cwd: repositoryRoot }),
+    execFileAsync('git', ['ls-files', '--deleted'], { cwd: repositoryRoot }),
+  ]);
+  const deleted = new Set(removed.split('\n'));
+  return stdout.split('\n').filter((file) => file && !deleted.has(file));
 }
 
 async function expectMissing(relativePath: string): Promise<void> {
@@ -138,40 +143,17 @@ describe('PORT-013 release audit', () => {
 });
 
 describe('PORT-014 release audit', () => {
-  it('ships the approved Kernel favicon geometry and palette', async () => {
+  it('ships the approved bismuth favicon geometry and palette', async () => {
     const favicon = await readFile(path.join(repositoryRoot, 'public/favicon.svg'), 'utf8');
-    const elements = [...favicon.matchAll(/<(rect|path)\s+([^>]+?)(?:\s*\/?\s*>)/g)].map(([, name, attributes]) => ({
-      name,
-      attributes: Object.fromEntries([...attributes.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value])),
-    }));
-
-    expect(favicon).toContain('viewBox="0 0 64 64"');
-    expect(elements).toEqual(expect.arrayContaining([
-      {
-        name: 'rect',
-        attributes: {
-          x: '3', y: '3', width: '58', height: '58', rx: '5', fill: '#132218',
-        },
-      },
-      {
-        name: 'path',
-        attributes: {
-          d: 'M16 15v34h20c9 0 14-4 14-10 0-5-3-8-8-9 4-2 6-5 6-8 0-5-4-7-12-7H16Zm9 8h10c3 0 4 1 4 3s-1 3-4 3H25v-6Zm0 13h12c3 0 5 1 5 3s-2 3-5 3H25v-6Z',
-          fill: '#d9f7c5',
-        },
-      },
-      {
-        name: 'rect',
-        attributes: {
-          x: '47', y: '47', width: '9', height: '9', fill: '#ff6542',
-        },
-      },
-    ]));
+    expect(favicon).toContain('viewBox="0 0 40 40"');
+    expect(favicon).toContain('fill="#B8A9FA"');
+    expect(favicon).toContain('fill="#FFD23F"');
+    expect(favicon).toMatch(/<path [^>]*stroke="#000"[^>]*d="M[0-9 .hHvVm]+"/);
   });
 });
 
 describe('PORT-019 release hardening', () => {
-  it('documents the accepted identity-only shell, five-app dock, Micro terminal, and typed Work catalogue without obsolete concepts', async () => {
+  it('documents the accepted header CV link, five-app dock, Micro terminal, and typed Work catalogue without obsolete concepts', async () => {
     const [prd, design] = await Promise.all([
       readFile(path.join(repositoryRoot, 'docs/PRD.md'), 'utf8'),
       readFile(path.join(repositoryRoot, 'docs/DESIGN.md'), 'utf8'),
@@ -179,21 +161,21 @@ describe('PORT-019 release hardening', () => {
     const acceptedDocumentation = `${prd}\n${design}`;
 
     for (const acceptedContract of [
-      'Kernel mark',
+      'bismuth crystal mark',
       'Manchester, UK',
-      'About, Work, Career, Projects, Contact',
+      'About, Work, Career, Projects and Contact',
       'Micro terminal',
-      'not a sixth application',
+      'Keep Download CV in the header on every route',
       'workItems',
       'activeWorkId',
       '#work/<work-id>',
       '#work/uv-ruff-migration',
       'Problem, ownership, approach, rollout, outcome, result, and public-detail boundaries',
       'no Work technologies',
-      'Featured Work upper-right',
-      'Profile lower-left',
-      'Micro terminal bottom-right',
-      'no background statement',
+      'Desktop and mobile open only About by default',
+      'Give all three stories equal prominence',
+      'starts open with help on desktop and mobile',
+      'Lavender wallpaper',
     ]) {
       expect(acceptedDocumentation).toContain(acceptedContract);
     }
@@ -263,7 +245,7 @@ describe('PORT-019 release hardening', () => {
     }
   });
 
-  it('removes only named dead release code while preserving Project blurbs and the live command contracts', async () => {
+  it('removes only named dead release code while preserving Project summaries and the live command contracts', async () => {
     const [windowLayerStyles, tokens, careerApp, commandRegistry, geometry, projectsStyles, projectsApp] = await Promise.all([
       readFile(path.join(repositoryRoot, 'src/shell/WindowLayer.module.css'), 'utf8'),
       readFile(path.join(repositoryRoot, 'src/styles/tokens.css'), 'utf8'),
@@ -294,8 +276,8 @@ describe('PORT-019 release hardening', () => {
     expect(commandRegistry).toContain('readonly name: string;');
     expect(commandRegistry).toContain('execute(args: readonly string[]): CommandResult;');
     expect(commandRegistry).toContain('workIds');
-    expect(projectsStyles).toContain('.blurb');
-    expect(projectsApp).toContain('styles.blurb');
+    expect(projectsStyles).toContain('.summary');
+    expect(projectsApp).toContain('styles.summary');
   });
 
   it('pins the approved official Actions without altering workflow behavior or package/security metadata inputs', async () => {
@@ -457,8 +439,8 @@ describe('PORT-020 CI portability', () => {
       'font-family': '"Inter"',
       'font-style': 'normal',
       'font-weight': '100 900',
-      src: 'url("/ben-portfolio/fonts/InterVariable.woff2") format("woff2")',
-      'font-display': 'block',
+      src: 'url("/fonts/InterVariable.woff2") format("woff2")',
+      'font-display': 'swap',
     });
     expect(tokens).toContain('--font-display: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;');
     expect(externalFontReferences).toEqual([]);

@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PortfolioProvider, usePortfolio } from '../../src/app/PortfolioContext';
 import { Dock } from '../../src/shell/Dock';
 import { WindowLayer, WINDOW_APP_ORDER } from '../../src/shell/WindowLayer';
-import { flagshipWork } from '../../src/data/work';
 
 class ResizeObserverMock {
   static instances: ResizeObserverMock[] = [];
@@ -91,33 +90,30 @@ describe('WindowLayer', () => {
     installFinePointer();
     renderLayer();
 
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Work' }));
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Restore Work' }));
     expect(WINDOW_APP_ORDER).toEqual(['about', 'work', 'career', 'projects', 'contact']);
-    expect([...document.querySelectorAll('[data-window-id]')].map((node) => node.getAttribute('data-window-id')))
-      .toEqual(['about', 'work']);
+    const sourceOrder = [...document.querySelectorAll('[data-window-id]')].map((node) => node.getAttribute('data-window-id'));
+    expect([...sourceOrder].sort()).toEqual(['about', 'work']);
     const about = document.querySelector('[data-window-id="about"]') as HTMLElement;
     const work = document.querySelector('[data-window-id="work"]') as HTMLElement;
-    expect(Number(about.style.zIndex)).toBeGreaterThan(Number(work.style.zIndex));
+    expect(Number(about.style.zIndex)).toBeLessThan(Number(work.style.zIndex));
 
     await userEvent.setup().click(screen.getByRole('region', { name: 'About' }));
     expect([...document.querySelectorAll('[data-window-id]')].map((node) => node.getAttribute('data-window-id')))
-      .toEqual(['about', 'work']);
+      .toEqual(sourceOrder);
     expect(Number(about.style.zIndex)).toBeGreaterThan(Number(work.style.zIndex));
   });
 
-  it('renders the canonical flagship result exactly once and retains reset recovery when frames disappear', async () => {
+  it('restores only About after closing the final frame', async () => {
     installFinePointer();
     const user = userEvent.setup();
     renderLayer();
-
-    expect(screen.getAllByText(flagshipWork.result)).toHaveLength(1);
-    expect(screen.getByRole('button', { name: 'Reset layout' })).toHaveAttribute('data-window-control', 'reset-layout');
-    for (const app of ['About', 'Work'] as const) {
-      await user.click(screen.getByRole('button', { name: `Close ${app}` }));
-    }
+    await user.click(screen.getByRole('button', { name: 'Close About' }));
     expect(document.querySelectorAll('[data-window-id]')).toHaveLength(0);
     await user.click(screen.getByRole('button', { name: 'Reset layout' }));
     expect([...document.querySelectorAll('[data-window-id]')].map((node) => node.getAttribute('data-window-id')))
-      .toEqual(['about', 'work']);
+      .toEqual(['about']);
     expect(screen.getByRole('status', { name: 'portfolio state' })).toHaveTextContent('"focusedAppId":"about"');
   });
 
@@ -174,7 +170,7 @@ describe('WindowLayer', () => {
     await user.click(screen.getByRole('button', { name: 'About' }));
     await waitFor(() => expectFocusInFrame('About'));
 
-    await user.click(screen.getByRole('region', { name: 'Work' }));
+    await user.click(screen.getByRole('button', { name: 'Work' }));
     await user.click(screen.getByRole('button', { name: 'Minimize Work' }));
     expect(screen.getByRole('button', { name: 'Work' })).toHaveFocus();
     await user.click(screen.getByRole('button', { name: 'Work' }));
@@ -193,7 +189,7 @@ describe('WindowLayer', () => {
     const user = userEvent.setup();
     renderLayer();
 
-    await user.click(screen.getByRole('button', { name: 'Maximize Work' }));
+    await user.click(screen.getByRole('button', { name: 'Work' }));
     await user.click(screen.getByRole('button', { name: 'Minimize Work' }));
     fireEvent.keyDown(screen.getByRole('button', { name: 'Work' }), { key: 'Escape' });
     expect(screen.queryByRole('button', { name: 'Restore Work' })).toBeNull();
@@ -208,7 +204,7 @@ describe('WindowLayer', () => {
     const user = userEvent.setup();
     renderLayer();
 
-    await user.click(screen.getByRole('button', { name: 'Maximize Work' }));
+    await user.click(screen.getByRole('button', { name: 'Work' }));
     const workDock = screen.getByRole('button', { name: 'Work' });
     await user.click(workDock);
     fireEvent.keyDown(workDock, { key: 'Escape' });
@@ -220,15 +216,15 @@ describe('WindowLayer', () => {
     installFinePointer();
     vi.stubGlobal('ResizeObserver', ResizeObserverMock);
     const { unmount } = renderLayer();
-    const work = document.querySelector('[data-window-id="work"]') as HTMLElement;
-    fireEvent.focus(work);
-    fireEvent.pointerDown(document.querySelector('[data-titlebar="work"]') as HTMLElement, { button: 0, pointerId: 1, clientX: 650, clientY: 100 });
+    const about = document.querySelector('[data-window-id="about"]') as HTMLElement;
+    fireEvent.focus(about);
+    fireEvent.pointerDown(document.querySelector('[data-titlebar="about"]') as HTMLElement, { button: 0, pointerId: 1, clientX: 650, clientY: 100 });
     fireEvent.pointerMove(document, { pointerId: 1, clientX: 2500, clientY: 2500 });
     fireEvent.pointerUp(document, { pointerId: 1 });
 
     const observer = ResizeObserverMock.instances[0];
     observer.emit(320, 220);
-    expect(screen.getByRole('status', { name: 'portfolio state' })).toHaveTextContent('"work":{"x":0,"y":0}');
+    expect(about.style.transform).toBe('translate(0px, 0px)');
     unmount();
     expect(observer.disconnect).toHaveBeenCalledOnce();
   });
@@ -242,7 +238,6 @@ describe('WindowLayer', () => {
     observer.emit(1440, 900);
 
     const expectedDesktopPositions = desktopPositions();
-    expect(expectedDesktopPositions.work.y).toBeLessThan(expectedDesktopPositions.about.y);
     expect(desktopPositions()).toEqual(expectedDesktopPositions);
 
     (media.query as unknown as { matches: boolean }).matches = false;
@@ -258,16 +253,16 @@ describe('WindowLayer', () => {
     await waitFor(() => expect(desktopPositions()).toEqual(expectedDesktopPositions));
   });
 
-  it('gates title-bar drag for fine pointers at 768px and cleans media and resize listeners on unmount', () => {
+  it('gates title-bar drag for fine pointers at 1000px and cleans media and resize listeners on unmount', () => {
     const media = installFinePointer(false);
     vi.stubGlobal('ResizeObserver', ResizeObserverMock);
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 767 });
     const { unmount } = renderLayer();
-    const original = (document.querySelector('[data-window-id="work"]') as HTMLElement).style.transform;
-    fireEvent.pointerDown(document.querySelector('[data-titlebar="work"]') as HTMLElement, { button: 0, pointerId: 3, clientX: 650, clientY: 100 });
+    const original = (document.querySelector('[data-window-id="about"]') as HTMLElement).style.transform;
+    fireEvent.pointerDown(document.querySelector('[data-titlebar="about"]') as HTMLElement, { button: 0, pointerId: 3, clientX: 650, clientY: 100 });
     fireEvent.pointerMove(document, { pointerId: 3, clientX: 1000, clientY: 400 });
     fireEvent.pointerUp(document, { pointerId: 3 });
-    expect((document.querySelector('[data-window-id="work"]') as HTMLElement).style.transform).toBe(original);
+    expect((document.querySelector('[data-window-id="about"]') as HTMLElement).style.transform).toBe(original);
     unmount();
 
     expect(media.query.removeEventListener).toHaveBeenCalled();

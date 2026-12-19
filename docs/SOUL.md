@@ -39,7 +39,7 @@ Within ten seconds, a recruiter must be able to identify:
 - Mid-level platform engineer
 - Manchester, UK
 - Backend foundations with a platform-engineering trajectory
-- Migrated 50+ repositories and reduced average build time by four minutes
+- A direct path to three professional case studies of equal importance
 - Clear routes to work, career, CV, GitHub, LinkedIn, and contact
 
 The operating-system interaction is an invitation, not an entrance exam. No important evidence may depend on knowing terminal commands, dragging a window, completing an animation, or discovering a hidden control.

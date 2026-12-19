@@ -8,7 +8,7 @@ Status: Approved visual and interaction direction
 
 The portfolio is a modern operating-system interface built from semantic web content.
 
-The operating system is the primary visual language. It is not a replica of a real desktop environment and not a wrapper around a conventional portfolio page. The Desktop, windows, five applications, identity-only menu bar, dock, and Micro terminal form one coherent product.
+The operating system is the primary visual language. It is not a replica of a real desktop environment and not a wrapper around a conventional portfolio page. The Desktop, windows, five applications, identity bar, dock, and Micro terminal form one coherent product.
 
 Career is a distinct application inside that system. It may maximize to occupy the work area, but the shell remains visible and understandable. Its kinetic colour and typography are allowed to be more expressive than the desktop because it represents movement over time.
 
@@ -40,37 +40,20 @@ Narrow layouts keep the application model but replace overlapping drag surfaces 
 
 | Token | Value | Use |
 | --- | --- | --- |
-| Ink | #13221B | Text, borders, active controls, hard shadows |
-| Desktop mint | #A9F2D3 | Main desktop surface and platform identity |
-| Window paper | #F6FFEB | Window bodies and readable content surfaces |
-| Menu paper | #EFFFF0 | Menu bar and dock surfaces |
-| Signal orange | #FF653D | Primary emphasis, first career stage, alerts |
-| Action coral | #FF4E2A | Active underline, focus accent, commands |
-| Control yellow | #FFDC39 | Window bars, active dock items, key metrics |
-| Career blue | #74D7F0 | Selected career-stage variation |
-| Success green | #30C982 | Availability and successful state |
-| Outer charcoal | #0B0D11 | Page background surrounding the OS shell |
-| Muted green-grey | #40584C | Secondary copy on light surfaces |
+| Black | #000000 | Text, borders and hard shadows |
+| Off-White | #FFFDF5 | Windows, menu and dock |
+| Bold Yellow | #FFD23F | Active application and selection |
+| Coral Pink | #FF6B6B | Secondary accent |
+| Sky Blue | #74B9FF | Supporting artwork |
+| Soft Green | #88D498 | Success |
+| Orange | #FFA552 | Primary actions |
+| Lavender | #B8A9FA | Desktop wallpaper |
 
-### Stage palette
-
-Career stages use one dominant surface at a time:
-
-- 2022: signal orange
-- 2024: warm yellow
-- 2025: career blue
-- Now: desktop mint
-
-Text and controls remain Ink unless contrast testing requires an approved darkened variant.
+Use the [canonical palette](https://neubrutalism.com/) with black foregrounds on flat fills. Keep original media colours intact. Use one dominant fill per Career stage and distinguish the selected year by shape as well as colour.
 
 ### Borders and shadows
 
-- Primary outline: 2 CSS pixels in Ink
-- Small-control outline: 1.5 to 2 CSS pixels in Ink
-- Default window shadow: 8 pixels right and 8 pixels down in Ink at 90 to 95 percent opacity
-- Focused application shadow: 12 pixels right and 12 pixels down at reduced opacity plus a broad soft elevation shadow
-- No soft, diffuse glass-card borders
-- No excessive border radii
+Use 3px window frames, 2px control outlines and thin row dividers. Give the focused window a stronger hard black shadow than background windows. Pressing a button moves it towards its shadow. Avoid diffuse elevation.
 
 ### Radius
 
@@ -81,43 +64,7 @@ Text and controls remain Ink unless contrast testing requires an approved darken
 
 ## 4. Typography
 
-Two families are sufficient.
-
-### Interface mono
-
-Use a highly readable monospace stack for:
-
-- Menu labels
-- Window titles
-- Commands
-- Status text
-- File and application names
-- Eyebrows
-- Tags
-
-Preferred approach: system monospace or a small self-hosted variable monospace subset.
-
-### Display grotesk
-
-Use a bold grotesk or system sans for:
-
-- Hero positioning statement
-- Window headlines
-- Career year
-- Career stage title
-- Large evidence metrics
-
-The display face should support heavy weights and tight tracking without looking like a startup landing-page default.
-
-### Scale
-
-- Career year: fluid 92 to 210 pixels
-- Career headline: fluid 29 to 63 pixels
-- Window headline: 24 to 32 pixels
-- Body: 15 to 18 pixels in production, never the tiny scale used in mockup thumbnails
-- Interface label: 11 to 13 pixels
-
-Prototype text sizes were compressed to fit comparison screens. Production body text must meet normal readability expectations.
+Use the bundled Inter variable family for headlines, controls and prose. Give the name and result a 900 weight, about 1.02 line height and roughly −0.04em tracking. Use 26–40px for project titles and 16–18px body text with about 1.5 line height. Reserve 12–13px system mono for file labels, metadata and commands. Career years may scale beyond headline sizes.
 
 ## 5. Shell Anatomy
 
@@ -126,15 +73,15 @@ The desktop shell contains:
 1. Menu bar
 2. Work area
 3. Desktop shortcuts
-4. Default windows
+4. Initial About window
 5. Application layer
 6. Dock
 
 ### Menu bar
 
-The menu bar remains at the top of the shell.
+The menu bar remains at the top of the shell. Share the stepped square spiral between menu and favicon. Use a sharply outlined, high-contrast custom cursor for fine pointers with native fallbacks. Preserve meaningful text, zoom and drag affordances.
 
-The menu bar is identity-only: Kernel mark, Ben Hutchinson, and Manchester, UK. It contains no application navigation, role, or availability status.
+The menu shows the bismuth crystal mark, Ben Hutchinson and Manchester, UK. Always include Download CV in the header. Hide the location on phones.
 
 ### Dock
 
@@ -152,24 +99,16 @@ Utility actions:
 
 - GitHub
 - LinkedIn
-- Download CV
 
-The dock provides a predictable recovery path when windows overlap or an application is closed. Active applications show a small state indicator.
+About returns to `#desktop`. The dock provides a predictable recovery path when windows overlap or an application is closed. Use a labelled icon for each app. Distinguish the focused app with yellow and a non-colour cue. Show open and minimised states. On phones retain compact app switching and CV access, with social links in Contact.
 
 ### Desktop shortcuts
 
-Desktop shortcuts are an optional secondary path for About, Career, and Work. Their icon language uses simple abstract glyphs in outlined paper tiles. Avoid external operating-system logos and skeuomorphic folder art.
+Desktop shortcuts provide a secondary path. Use the same recognisable app silhouettes in shortcut tiles, the dock and title bars.
 
 ### Default composition
 
-On initial load, the desktop shows:
-
-- Featured Work upper-right
-- Profile lower-left
-- Desktop shortcuts on capable viewports
-- Micro terminal bottom-right
-
-There is no background statement. The flagship impact remains readable without moving windows. The permanent compact Micro terminal is an optional expert path, not a sixth application or a draggable window.
+On the default route, open only About at every size. Do not render a Work preview. Reserve space for desktop shortcuts on capable screens, the dock and the open terminal. Keep the terminal outside About. Keep the CV link in the header and omit the Command launcher. Keep dragging optional and honour direct app and detail routes.
 
 ## 6. Window System
 
@@ -297,12 +236,14 @@ About presents:
 - Concise identity and positioning
 - Location
 - Working style
-- Platform-engineering direction
-- Short evidence summary
+- Platform-engineering direction and availability for DevOps roles
+- A short line about Ben’s interests
 
-Avoid a long biography.
+Keep About content text-only, with no links, calls to action, featured studies or previews. Standard window controls belong to the shell.
 
 ### Work
+
+SKA Dashboard Tool follows Python Dependency Migration and SKAO Software Catalogue as the third professional case study. Use consistent heading sizes, spacing, actions and Back navigation across all three entries. Remove featured labels and special migration treatments. In the dashboard detail, explain Ben’s leadership, sole architecture and development work, demonstrations, stakeholder liaison and deployment.
 
 Work is a typed `workItems` catalogue with reusable detail and stable `#work/<work-id>` hashes, including `#work/uv-ruff-migration`. Its detail foregrounds Problem, ownership, approach, rollout, outcome, result, and public-detail boundaries; it has no Work technologies, technology pills, or inventory.
 
@@ -310,7 +251,7 @@ Use diagrams only when they can be truthful without exposing confidential detail
 
 ### Projects
 
-Projects opens a catalogue in this order: TRIVIALISE! (Featured build), Pokeleximon Daily (Full-stack puzzle app), Safelog (Focused utility), and Taskmon (Mini project). TRIVIALISE! alone has the full-width featured layout. The remaining compact entries stagger left, right, then left. TRIVIALISE!, Pokeleximon and Safelog place their landscape screenshots below the copy, spanning the available card width with 20px media gutters. Taskmon keeps its portrait screenshot left of the copy on desktop. TRIVIALISE! and Taskmon use paper surfaces, Safelog uses mint, and Pokeleximon uses yellow; retain Ink outlines and hard shadows. Center each screenshot in a padded media area; Taskmon remains vertically centered beside its copy on desktop. Keep copy before media in semantic order; mobile uses a single column in that order. Screenshots retain their natural aspect ratios without cropping or letterboxing. Taskmon retains its 27rem desktop and 24rem mobile image height caps. Landscape screenshots have no height cap. Every catalogue screenshot is wrapped in an accessible native link that opens its existing asset in a new tab for zooming; give it a title-specific accessible name, a visible keyboard focus outline and a zoom-in cursor, with no standalone caption link. Categories and the displayed count come from typed project data. Selecting an entry opens its exact detail hash and resets desktop content scrolling and mobile document scrolling so the title and Back control are in view. A direct project switch starts with independent screenshot error state. Project screenshots should feel like artefacts inside the OS, not generic marketing cards. Exact project hashes, selection actions, and optional project commands validate against the canonical catalogue; extra command arguments do not execute.
+Show one featured TRIVIALISE! preview and aligned rows for the rest of the typed catalogue. Keep titles, summaries and actions in consistent columns. Stack content on narrow screens. Preserve natural image proportions, keyboard-accessible full-size media, captioned video and distinct case-study evidence. Keep exact project hashes, Back navigation and independent media failure recovery.
 
 ### Contact
 
@@ -318,7 +259,7 @@ Contact is deliberately simple. It surfaces direct external actions with obvious
 
 ### Micro terminal
 
-The Desktop-owned Micro terminal is the optional expert path, rather than a sixth application. It supports:
+The Micro terminal is a permanent Desktop utility. Show help as soon as Desktop opens, without stealing focus or opening a phone keyboard. Supported commands include
 
 - help
 - about
@@ -333,27 +274,26 @@ The Desktop-owned Micro terminal is the optional expert path, rather than a sixt
 
 Unknown commands return a helpful suggestion. Commands dispatch the same application actions used by the visible UI.
 
-The Portfolio command input is an editable combobox controlling a labelled listbox. Focused-empty defaults are help, work, career, projects, contact and cv, with no active option until an arrow key. Local matching ranks exact commands, prefixes, substrings, ordered subsequences and bounded edit distance, preserving catalogue order for ties. Explicit `project ` / `work ` contexts search canonical IDs and titles; general discovery also searches descriptions. Completion fills and refocuses without running; only form submission calls the parser. Tab never selects, Escape preserves text, blur closes, query edits reset selection, and leaving Desktop clears query/list/selection. Composition events and native isComposing protect IME Enter. Stable option IDs, selected state and active-descendant semantics keep DOM focus in the input; the result remains the latest polite status.
+Pair each example command with a brief description of what it does. Keep these hints visible inline without hover, directional arrows or button styling. Use plain text and code formatting. Autocomplete matches remain interactive by keyboard and pointer. Keep visible focus, Tab exit and allow-listed commands for app names, projects and Work details. Avoid accidental execution during IME composition and announce the latest result politely.
 
-Suggestions use the terminal's Ink border, paper background and hard shadow. On desktop the popup anchors above the field; on mobile it opens in document flow above the field so Reset Layout cannot obscure options. Height stays bounded to the available viewport/desktop space, descriptions wrap and options scroll internally while the keyboard hint stays visible. Terminal overflow allows the desktop popup to render. Local utility stacking keeps the input reachable above overlapping windows without changing application ordering, positions or compact unfocused geometry.
+Keep help, choices and results in the terminal layout. Do not use a floating list or popup. Reserve sufficient space for the input and keep long choices readable with wrapping or scrolling. On compact screens, place the open terminal in normal flow after About. Keep the profile, dock and focused controls reachable without overlap.
 
 ## 9. Responsive Behaviour
 
-### Wide desktop: 1200 pixels and above
+### Desktop from 1000 pixels with a fine pointer
 
 - Full menu bar
-- Multiple visible windows
+- Only About opens initially. Additional windows can appear when requested.
 - Dragging enabled
-- Dock centred
+- Dock spans the bottom edge
 - Career uses two-column content
 
-### Compact desktop and tablet: 768 to 1199 pixels
+### Compact tablet from 768 to 999 pixels or a coarse pointer
 
-- Reduced default overlap
-- Fewer default windows visible at once
-- The identity-only menu remains compact
+- A single active app, initially About
+- The identity bar remains compact
 - Dock remains primary
-- Dragging may remain if a precise pointer is available
+- Use the dock to switch applications without dragging
 - Career evidence card reduces in size
 
 ### Mobile: below 768 pixels
@@ -361,7 +301,8 @@ Suggestions use the terminal's Ink border, paper background and hard shadow. On 
 - One active application at a time
 - No required window dragging
 - Applications fill the work area
-- Dock becomes horizontally scrollable or a compact application switcher
+- Dock becomes a compact application switcher
+- Show help in the open terminal outside About. Keep the CV link in the header.
 - Menu identity remains secondary
 - Desktop shortcuts may be omitted
 - Career uses a single content column
@@ -428,7 +369,7 @@ Do not use:
 ### Contrast and targets
 
 - All production tokens must pass WCAG AA for their intended text size.
-- Focus indicators must be visible on mint, yellow, orange, blue, and paper surfaces.
+- Focus indicators must be visible on lavender, yellow, orange, blue, and paper surfaces.
 - Interactive targets should be at least 44 by 44 CSS pixels where practical.
 
 ## 12. Application Architecture
@@ -441,8 +382,6 @@ PortfolioRoot
     Desktop
       DesktopShortcuts
       WindowLayer
-        ProfileWindow
-        FeaturedWorkWindow
         ApplicationWindow
       MicroTerminal
     Dock
@@ -481,12 +420,18 @@ Map supported hashes to application state:
 - #work
 - #work/<work-id>
 - #work/uv-ruff-migration
+- #work/skao-software-catalogue
+- #work/ska-dashboard-tool
 - #career
 - #projects
 - #projects/pokeleximon
 - #projects/safelog
 - #projects/trivialise
 - #projects/taskmon
+- #projects/annot8
+- #projects/contour
+- #projects/retropie-console-hub
+- #projects/jotter
 - #contact
 
 Unknown hashes fall back to Desktop and may show a non-blocking message.
@@ -517,7 +462,7 @@ Components render these models. They do not own canonical copy.
 
 - Use no WebGL engine in the approved initial design.
 - Lazy-load non-default applications where it reduces initial JavaScript.
-- Keep Profile and Featured Work in the initial bundle.
+- Keep About in the initial bundle.
 - Prefer system or self-hosted subset fonts.
 - Optimise project screenshots to AVIF or WebP with useful fallbacks.
 - Use import.meta.env.BASE_URL for public asset paths.
@@ -528,11 +473,11 @@ Components render these models. They do not own canonical copy.
 
 - The first view unmistakably reads as a designed operating system.
 - The interface does not copy a specific commercial OS.
-- Mint, paper, ink, orange, and yellow dominate the shell.
+- Lavender, paper, ink, orange, and yellow dominate the shell.
 - Hard shadows and crisp borders create tactility.
 - Body copy is comfortably readable at production scale.
-- Default windows feel composed, not randomly scattered.
+- The default desktop opens only About at every size.
 - Career.app feels bolder while remaining part of the same product.
-- The 50+ repository and four-minute result is visible on Desktop and in Career or Work.
+- About contains no links or promotions. The Work catalogue treats all three professional studies equally.
 - Mobile uses the application metaphor without overlapping chaos.
 - No legacy pixel-game or command-centre styling remains.

@@ -27,13 +27,25 @@ export const workItems = [
     publicDetail: 'This case study describes the catalogue at a high level; implementation details are not published here.',
     links: [],
   },
+  {
+    id: 'ska-dashboard-tool',
+    title: 'SKA Dashboard Tool',
+    context: 'Self-service reporting at SKAO.',
+    friction: 'A single project can have issues in Jira, documentation in Confluence, figures in Google Sheets and schedules in Primavera P6. Bringing those sources together by hand makes reports hard to keep current.',
+    ownership: 'As project lead and sole engineer, I worked directly with stakeholders, designed the architecture, built the platform, ran demos and deployed it myself.',
+    technicalApproach: 'Teams can map fields from each source and customise their dashboard views. For example, a team can show Jira issues alongside Primavera P6 milestones. Developers can also build their own backends for custom data sources.',
+    rolloutTitle: 'Sharing',
+    rollout: 'Dashboard authors can share a preview link so colleagues can review the layout and data together.',
+    outcome: 'Teams can reuse the same data in different views, from a project schedule to a list of outstanding issues.',
+    result: 'Teams can build automated dashboards from Jira, Confluence, Google Sheets and Primavera P6.',
+    publicDetail: 'The examples illustrate how the platform works. Internal dashboards, preview links and project data are private.',
+    links: [],
+  },
 ] as const satisfies readonly [WorkCaseStudy, ...WorkCaseStudy[]];
 
 export type WorkId = (typeof workItems)[number]['id'];
 
 export const workIds = workItems.map(({ id }) => id) as readonly WorkId[];
-
-export const flagshipWork = workItems[0];
 
 export function isWorkId(value: string): value is WorkId {
   return workIds.some((id) => id === value);

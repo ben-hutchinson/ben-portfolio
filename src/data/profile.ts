@@ -2,8 +2,8 @@ export const profile = {
   name: 'Ben Hutchinson',
   role: 'Mid-level platform engineer',
   positioning:
-    'Backend engineer moving deeper into platform engineering, building reliable paths and reducing friction for engineering teams.',
-  focus: 'Production-minded systems, developer experience, and internal tooling.',
+    'I build tools that make software easier to ship.',
+  focus: 'I’m passionate about security, automation, AI development and developer experience.',
   location: 'Manchester, UK',
-  availability: 'Open to platform and backend engineering opportunities.',
+  availability: 'Open to platform, backend and DevOps engineering opportunities.',
 } as const;

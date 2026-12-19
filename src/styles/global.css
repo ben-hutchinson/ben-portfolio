@@ -5,7 +5,7 @@
 :root {
   color: var(--color-ink);
   background: var(--color-charcoal);
-  font-family: var(--font-ui);
+  font-family: var(--font-display);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -38,4 +38,12 @@ button { cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
+}
+
+::selection { background: var(--color-yellow); color: var(--color-ink); }
+
+@media (pointer: fine) and (forced-colors: none) {
+  body { cursor: url("/cursor.svg") 2 2, default; }
+  button:enabled, a[href], [role="option"] { cursor: url("/pointer.svg") 2 2, pointer; }
+  input[type="text"], input:not([type]) { cursor: text; }
 }

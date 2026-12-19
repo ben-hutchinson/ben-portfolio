@@ -54,7 +54,7 @@ describe('WindowFrame', () => {
     const controls = [...frame.querySelectorAll('[data-window-control]')];
 
     expect(controls.map((control) => control.getAttribute('data-window-control')))
-      .toEqual(['close', 'minimize', 'maximize']);
+      .toEqual(['minimize', 'maximize', 'close']);
     expect(screen.getByRole('button', { name: 'Close Work' })).toHaveAttribute('data-window-control', 'close');
     expect(screen.getByRole('button', { name: 'Minimize Work' })).toHaveAttribute('data-window-control', 'minimize');
     expect(screen.getByRole('button', { name: 'Maximize Work' })).toHaveAttribute('data-window-control', 'maximize');
@@ -100,7 +100,7 @@ describe('WindowFrame', () => {
     const content = screen.getByRole('region', { name: 'Work content' });
 
     expect(content).toHaveAttribute('tabindex', '0');
-    for (const name of ['Close Work', 'Minimize Work', 'Maximize Work']) {
+    for (const name of ['Minimize Work', 'Maximize Work', 'Close Work']) {
       await user.tab();
       expect(screen.getByRole('button', { name })).toHaveFocus();
     }

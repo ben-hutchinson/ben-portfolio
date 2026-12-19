@@ -21,7 +21,7 @@ function input() {
 afterEach(() => { vi.unstubAllGlobals(); window.history.replaceState(null, '', '#desktop'); });
 
 describe('MicroTerminal', () => {
-  it('opens six unselected examples on focus with linked combobox/listbox semantics', async () => {
+  it('opens six examples with arrows with linked combobox/listbox semantics', async () => {
     const user = userEvent.setup();
     renderTerminal();
     const field = input();
@@ -31,16 +31,28 @@ describe('MicroTerminal', () => {
     expect(within(terminal()).queryByRole('listbox')).not.toBeInTheDocument();
 
     await user.click(field);
+    expect(within(terminal()).getByText('> help')).toBeVisible();
+    expect(within(terminal()).queryByRole('link')).toBeNull();
+    const examples = terminal().querySelector('dl');
+    expect(examples).toBeVisible();
+    expect(examples?.querySelector('a, button, [tabindex]')).toBeNull();
+    expect([...terminal().querySelectorAll('dt code')].map((term) => term.textContent)).toEqual([
+      'work', 'career', 'projects', 'contact',
+    ]);
+    const descriptions = terminal().querySelectorAll('dd');
+    expect(descriptions).toHaveLength(4);
+    descriptions.forEach((description) => expect(description).toHaveTextContent(/\S/));
+    await user.keyboard('{ArrowDown}');
     const list = within(terminal()).getByRole('listbox');
     const options = within(list).getAllByRole('option');
     expect(field).toHaveAttribute('aria-expanded', 'true');
     expect(list.id).not.toBe('');
     expect(field).toHaveAttribute('aria-controls', list.id);
-    expect(field).not.toHaveAttribute('aria-activedescendant');
+    expect(field).toHaveAttribute('aria-activedescendant', options[0].id);
     expect(options).toHaveLength(6);
     for (const [index, command] of ['help', 'work', 'career', 'projects', 'contact', 'cv'].entries()) {
       expect(options[index]).toHaveTextContent(command);
-      expect(options[index]).toHaveAttribute('aria-selected', 'false');
+      expect(options[index]).toHaveAttribute('aria-selected', String(index === 0));
       expect(options[index].id).not.toBe('');
     }
     expect(new Set(options.map(({ id }) => id)).size).toBe(6);
@@ -54,6 +66,7 @@ describe('MicroTerminal', () => {
     const user = userEvent.setup();
     renderTerminal();
     await user.click(input());
+    await user.keyboard('{ArrowUp}');
     const options = within(terminal()).getAllByRole('option');
     for (const [key, selectedIndex] of [
       ['{ArrowDown}', 0], ['{ArrowUp}', 5], ['{ArrowDown}', 0], ['{ArrowDown}', 1],
@@ -67,48 +80,46 @@ describe('MicroTerminal', () => {
     }
   });
 
-  it('accepts a keyboard completion without execution and executes only on the next Enter', async () => {
+  it.each(['work', 'career', 'projects', 'contact'])('runs the %s example only when submitted', async (command) => {
+    const user = userEvent.setup();
+    renderTerminal();
+    const example = within(terminal()).getByText(command, { selector: 'dt code' });
+    await user.click(example);
+    expect(input()).toHaveValue('');
+    expect(window.location.hash).toBe('#desktop');
+    await user.type(input(), command);
+    expect(window.location.hash).toBe('#desktop');
+    await user.keyboard('{Enter}');
+    expect(window.location.hash).toBe(`#${command}`);
+    expect(screen.queryByTestId('micro-terminal')).toBeNull();
+  });
+
+  it('runs the selected result with one Enter', async () => {
     const user = userEvent.setup();
     renderTerminal();
     await user.type(input(), 'triv');
     expect(input()).toHaveValue('triv');
     expect(input()).not.toHaveAttribute('aria-activedescendant');
     await user.keyboard('{ArrowDown}{Enter}');
-    expect(input()).toHaveValue('project trivialise');
-    expect(input()).toHaveFocus();
-    expect(within(terminal()).queryByRole('listbox')).not.toBeInTheDocument();
-    expect(within(terminal()).queryByRole('status')).not.toBeInTheDocument();
-    expect(window.location.hash).toBe('#desktop');
-    await user.keyboard('{Enter}');
     expect(window.location.hash).toBe('#projects/trivialise');
     expect(screen.queryByTestId('micro-terminal')).not.toBeInTheDocument();
   });
 
-  it('survives mouse pointer blur, completes and refocuses without replacing the latest result', async () => {
+  it('opens a result on a single click', async () => {
     const user = userEvent.setup();
     renderTerminal();
     await user.type(input(), 'carear{Enter}');
     await user.type(input(), 'task');
     await user.click(within(terminal()).getByRole('option', { name: /project taskmon/i }));
-    expect(input()).toHaveValue('project taskmon');
-    expect(input()).toHaveFocus();
-    expect(within(terminal()).queryByRole('listbox')).not.toBeInTheDocument();
-    expect(within(terminal()).getByRole('status')).toHaveTextContent('Did you mean “career”?');
-    expect(window.location.hash).toBe('#desktop');
-    await user.click(within(terminal()).getByRole('button', { name: 'Run command' }));
     expect(window.location.hash).toBe('#projects/taskmon');
   });
 
-  it.each(['clear', 'cv'])('does not execute a %s completion before explicit submission', async (command) => {
+  it.each(['clear', 'cv'])('runs a selected %s command immediately', async (command) => {
     const user = userEvent.setup();
     renderTerminal();
     await user.type(input(), 'carear{Enter}');
     await user.type(input(), command);
     await user.keyboard('{ArrowDown}{Enter}');
-    expect(input()).toHaveValue(command);
-    expect(within(terminal()).getByRole('status')).toHaveTextContent('Did you mean “career”?');
-    expect(within(terminal()).queryByRole('link', { name: 'Download CV' })).not.toBeInTheDocument();
-    await user.keyboard('{Enter}');
     if (command === 'clear') expect(within(terminal()).queryByRole('status')).not.toBeInTheDocument();
     else expect(within(terminal()).getByRole('link', { name: 'Download CV' })).toHaveAttribute('download', 'ben-hutchinson-cv.pdf');
   });
@@ -117,6 +128,7 @@ describe('MicroTerminal', () => {
     const user = userEvent.setup();
     renderTerminal();
     await user.click(input());
+    await user.keyboard('{ArrowDown}');
     const ids = within(terminal()).getAllByRole('option').map(({ id }) => id);
     await user.keyboard('{Escape}');
     expect(input()).toHaveValue('');
@@ -125,6 +137,7 @@ describe('MicroTerminal', () => {
     expect(within(terminal()).getByRole('button', { name: 'Run command' })).toHaveFocus();
     await user.tab({ shift: true });
     expect(input()).toHaveFocus();
+    await user.keyboard('{ArrowDown}');
     expect(within(terminal()).getAllByRole('option').map(({ id }) => id)).toEqual(ids);
     await user.type(input(), 'task');
     await user.keyboard('{Escape}');
@@ -168,11 +181,6 @@ describe('MicroTerminal', () => {
     expect(window.location.hash).toBe('#desktop');
     fireEvent.compositionEnd(input());
     await user.keyboard('{Enter}');
-    if (selected) {
-      expect(window.location.hash).toBe('#desktop');
-      expect(input()).toHaveValue('career');
-      await user.keyboard('{Enter}');
-    }
     expect(window.location.hash).toBe('#career');
   });
 

@@ -21,24 +21,25 @@
   background: var(--color-menu-paper);
   box-shadow: var(--shadow-hard-small);
   color: var(--color-ink);
-  font-size: 0.74rem;
+  font-size: .9rem;
   font-weight: 900;
 }
 
+.resetButton::before { content: '↻'; font-size: 1.25rem; margin-right: .25em; vertical-align: middle; }
+.layer:has([data-window-id="career"][data-focused], [data-maximized]) .resetButton {
+  width: 44px;
+  font-size: 0;
+  padding: 0;
+}
+.layer:has([data-window-id="career"][data-focused], [data-maximized]) .resetButton::before { margin: 0; }
 .resetButton:hover { background: var(--color-yellow); }
 
-@media (max-width: 767px), (pointer: coarse), (pointer: none) {
+@media (max-width: 999px), (pointer: coarse), (pointer: none) {
   .layer {
     display: flex;
     min-height: 0;
     gap: var(--space-4);
     flex-direction: column;
-  }
-
-  .utilities {
-    position: static;
-    display: flex;
-    justify-content: flex-end;
   }
 }
 
@@ -53,4 +54,9 @@
   .layer:not([data-desktop-windows]) [data-window-id]:not([data-focused='true']) {
     display: none;
   }
+}
+
+@media (max-width: 1200px), (max-height: 760px) {
+  .resetButton { width: 44px; padding: 0; font-size: 0; }
+  .resetButton::before { margin: 0; }
 }

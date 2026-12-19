@@ -40,6 +40,8 @@ export function useHashNavigation(
       if (hash === initialRouteHashRef.current) hasReconciledInitialHashRef.current = true;
       return;
     }
-    if (window.location.hash !== hash) window.location.hash = hash;
+    // App actions already updated the reducer. Replaying their hashchange would
+    // reset the desktop when a user minimises a window or closes a detail.
+    if (window.location.hash !== hash) window.history.pushState(null, '', hash);
   }, [route]);
 }

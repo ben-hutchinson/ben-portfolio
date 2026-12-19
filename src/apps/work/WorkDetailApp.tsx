@@ -45,7 +45,14 @@ export function WorkDetailApp(): JSX.Element | null {
 
       <div className={styles.sections}>
         {caseStudySections.map(({ title, field }, index) => (
-          <CaseStudySection idPrefix={work.id} index={index + 1} key={field} title={title}>{work[field]}</CaseStudySection>
+          <CaseStudySection
+            idPrefix={work.id}
+            index={index + 1}
+            key={field}
+            title={field === 'rollout' && 'rolloutTitle' in work ? work.rolloutTitle : title}
+          >
+            {work[field]}
+          </CaseStudySection>
         ))}
       </div>
 
