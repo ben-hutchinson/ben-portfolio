@@ -39,11 +39,7 @@ for (const zoom of [1, 2]) {
     }
 
     await option.click();
-    await expect(input).toHaveValue('project contour');
-    await expect(input).toBeFocused();
-    await expect(terminal.getByRole('listbox')).toHaveCount(0);
-    await expect(terminal.getByRole('status')).toHaveCount(0);
-    await expect(page).toHaveURL(/#desktop$/);
+    await expect(page).toHaveURL(/#projects\/contour$/);
   });
 }
 
@@ -64,7 +60,7 @@ test('keeps focused command suggestions bounded above the field at required size
     if (scenario.zoom) await page.locator('body').evaluate((body, zoom) => { body.style.zoom = String(zoom); }, scenario.zoom);
     const terminal = page.getByTestId('micro-terminal');
     const input = terminal.getByRole('combobox', { name: 'Portfolio command' });
-    await input.click();
+    await input.press('ArrowDown');
     const list = terminal.getByRole('listbox');
     await expect(list).toBeVisible();
     await expect(list.getByRole('option')).toHaveCount(6);
@@ -94,7 +90,7 @@ test('keeps focused command suggestions bounded above the field at required size
     await input.press('Tab');
     await expect(terminal.getByRole('button', { name: 'Run command' })).toBeFocused();
     await expect(page).toHaveURL(/#desktop$/);
-    await input.click();
+    await input.press('ArrowDown');
     await input.fill('zzzzq');
     await expect(terminal.getByText('No matching commands. Try help.')).toBeVisible();
     await expect(terminal.getByRole('option')).toHaveCount(0);
@@ -118,7 +114,7 @@ test.describe('PORT-011 responsive shell', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
-  test('shows one drag-free application below 768px that scrolls between the menu and dock', async ({ page }, testInfo) => {
+  test('shows one drag-free application below 1000px that scrolls between the menu and dock', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'Chromium', 'Narrow responsive coverage runs in Chromium.');
     await page.setViewportSize({ width: 320, height: 568 });
     await page.goto('./#desktop');
@@ -165,6 +161,7 @@ test.describe('PORT-011 responsive shell', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('./#desktop');
 
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const target of [
       page.locator('[data-dock-app-id="work"]'),
       page.getByRole('button', { name: 'Close About' }),

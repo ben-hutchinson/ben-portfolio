@@ -3,7 +3,7 @@ import styles from './WorkApp.module.css';
 
 interface CaseStudySectionProps {
   index: number;
-  title: 'Problem' | 'Ownership' | 'Approach' | 'Rollout' | 'Outcome';
+  title: 'Problem' | 'Ownership' | 'Approach' | 'Rollout' | 'Sharing' | 'Outcome';
   children: ReactNode;
   idPrefix?: string;
 }

@@ -63,13 +63,13 @@ describe('MenuBar', () => {
     expect(screen.getByText('Manchester, UK')).toBeVisible();
   });
 
-  it('shows the Kernel identity and Manchester status without role or availability copy', () => {
+  it('shows the bismuth identity and Manchester status without role or availability copy', () => {
     renderMenu();
 
     expect(screen.getByText('Ben Hutchinson')).toBeVisible();
     expect(screen.getByTestId('portfolio-os-mark')).toBeInTheDocument();
     expect(screen.getByText('Manchester, UK')).toBeVisible();
     expect(screen.queryByText(/mid-level platform engineer/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/open to platform and backend engineering opportunities/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/open to platform, backend and DevOps engineering opportunities/i)).not.toBeInTheDocument();
   });
 });

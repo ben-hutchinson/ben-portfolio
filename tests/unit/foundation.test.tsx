@@ -17,10 +17,10 @@ describe('Portfolio OS foundation', () => {
     const menuBar = screen.getByRole('banner');
     expect(screen.queryByRole('navigation', { name: 'Primary navigation' })).not.toBeInTheDocument();
     expect(within(menuBar).queryByText('Mid-level platform engineer', { exact: true })).not.toBeInTheDocument();
-    expect(within(menuBar).queryByText(/open to platform and backend/i)).not.toBeInTheDocument();
+    expect(within(menuBar).queryByText(/open to platform, backend and DevOps/i)).not.toBeInTheDocument();
   });
 
-  it('retains the Kernel mark and location in the simplified menu bar', () => {
+  it('retains the bismuth mark and location in the simplified menu bar', () => {
     render(<App />);
 
     expect(screen.getByTestId('portfolio-os-mark')).toBeInTheDocument();
@@ -36,11 +36,11 @@ describe('Portfolio OS foundation', () => {
 
     expect(github.querySelector('svg')).not.toBeNull();
     expect(linkedIn.querySelector('svg')).not.toBeNull();
-    expect(cv.querySelector('svg')).not.toBeNull();
+    expect(cv).toHaveAttribute('href', `${import.meta.env.BASE_URL}cv/ben-hutchinson-cv.pdf`);
     expect(cv).toHaveAttribute('download', 'ben-hutchinson-cv.pdf');
   });
 
-  it('groups the CV action beside GitHub and LinkedIn rather than with applications', () => {
+  it('places the CV in the header and groups social links in the dock', () => {
     render(<App />);
 
     const github = screen.getByRole('link', { name: 'GitHub' });
@@ -48,7 +48,7 @@ describe('Portfolio OS foundation', () => {
     const cv = screen.getByRole('link', { name: 'Download CV' });
 
     expect(github.parentElement).toBe(linkedIn.parentElement);
-    expect(linkedIn.parentElement).toBe(cv.parentElement);
+    expect(screen.getByRole('banner')).toContainElement(cv);
   });
 
   it('removes the decorative desktop wallpaper statement', () => {
@@ -57,14 +57,11 @@ describe('Portfolio OS foundation', () => {
     expect(screen.queryByText('BUILD CLEAR PATHS')).not.toBeInTheDocument();
   });
 
-  it('keeps the canonical flagship impact visible without interaction', () => {
+  it('keeps About limited to profile copy with Work available from the dock', () => {
     render(<App />);
-
-    expect(
-      screen.getByText('Migrated 50+ repositories to uv and ruff, reducing average build time by four minutes', {
-        exact: true,
-      }),
-    ).toBeVisible();
+    const profile = screen.getByRole('region', { name: 'About content' });
+    expect(profile.querySelector('button, a')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Work' })).toHaveAttribute('data-state', 'closed');
   });
 
   it('does not render a technology list or named Work technologies in the case study', () => {

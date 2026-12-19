@@ -41,11 +41,10 @@ describe('Projects application', () => {
     ]);
     for (const project of projects) {
       expect(within(frame).getByRole('heading', { name: project.title })).toBeVisible();
-      expect(frame).toHaveTextContent(project.blurb);
       const entry = within(frame).getByTestId(`project-entry-${project.id}`);
-      expect(entry).toHaveTextContent(project.category);
+      expect(entry).toHaveTextContent(project.summary);
       if (project.id !== 'trivialise') expect(entry).not.toHaveAttribute('data-featured');
-      if (!('image' in project)) {
+      if (project.id !== 'trivialise') {
         expect(within(entry).queryByRole('img')).not.toBeInTheDocument();
         expect(within(entry).queryByRole('link', { name: /screenshot/i })).not.toBeInTheDocument();
         continue;
@@ -55,7 +54,7 @@ describe('Projects application', () => {
       expect(fullSize).toHaveAttribute('target', '_blank');
       expect(fullSize).toHaveAttribute('rel', expect.stringContaining('noopener'));
       expect(fullSize).toHaveAttribute('rel', expect.stringContaining('noreferrer'));
-      const alt = 'imageAlt' in project ? project.imageAlt : `${project.title} project interface`;
+      const alt = `${project.title} project interface`;
       expect(within(fullSize).getByRole('img', { name: alt })).toBeVisible();
       expect(fullSize).toHaveTextContent(/^$/);
       expect(within(entry).queryByText(/View full-size screenshot/)).not.toBeInTheDocument();
@@ -70,7 +69,12 @@ describe('Projects application', () => {
   ])('shows a safe GitHub action for $title without inventing a repository URL', ({ id, title, repositoryUrl }) => {
     renderProjects();
     const entry = within(projectsFrame()).getByTestId(`project-entry-${id}`);
-    const github = within(entry).getByRole(repositoryUrl ? 'link' : 'button', { name: /GitHub/i });
+    if (!repositoryUrl) {
+      expect(within(entry).queryByRole('link', { name: /GitHub/i })).toBeNull();
+      expect(within(entry).queryByRole('button', { name: /GitHub/i })).toBeNull();
+      return;
+    }
+    const github = within(entry).getByRole('link', { name: /GitHub/i });
     expect(github).toBeVisible();
     expect(github).toHaveTextContent(/^$/);
     const icon = github.querySelector('svg');
@@ -79,16 +83,10 @@ describe('Projects application', () => {
     expect(icon).toHaveAttribute('focusable', 'false');
     expect(icon?.querySelector('path')).toHaveAttribute('d', expect.stringMatching(/\S/));
     expect(github).toHaveAccessibleName(expect.stringContaining(title));
-    if (repositoryUrl) {
-      expect(github).toHaveAttribute('href', repositoryUrl);
-      expect(github).toHaveAttribute('target', '_blank');
-      expect(github).toHaveAttribute('rel', expect.stringContaining('noopener'));
-      expect(github).toHaveAttribute('rel', expect.stringContaining('noreferrer'));
-    } else {
-      expect(github).toBeDisabled();
-      expect(github).not.toHaveAttribute('href');
-      expect(github).toHaveAttribute('title', 'GitHub repository not available yet');
-    }
+    expect(github).toHaveAttribute('href', repositoryUrl);
+    expect(github).toHaveAttribute('target', '_blank');
+    expect(github).toHaveAttribute('rel', expect.stringContaining('noopener'));
+    expect(github).toHaveAttribute('rel', expect.stringContaining('noreferrer'));
   });
 
   it.each([
@@ -111,7 +109,9 @@ describe('Projects application', () => {
       expect(live).toHaveAttribute('target', '_blank');
       expect(live).toHaveAttribute('rel', 'noreferrer noopener');
     } else {
-      expect(within(projectsFrame()).queryByRole('link')).not.toBeInTheDocument();
+      const links = within(projectsFrame()).getAllByRole('link');
+      expect(links).toHaveLength(1);
+      expect(links[0]).toHaveAccessibleName('View TRIVIALISE! screenshot full size');
     }
   });
 

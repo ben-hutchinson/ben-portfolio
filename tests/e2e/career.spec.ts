@@ -158,7 +158,8 @@ test.describe('Career.app desktop', () => {
     await page.getByRole('button', { name: 'Now' }).click();
     await page.evaluate(() => { document.body.style.zoom = '2'; });
 
-    const zoomContractHolds = await page.evaluate(() => {
+    // ResizeObserver updates the window bounds on the next layout pass.
+    await expect.poll(() => page.evaluate(() => {
       const stage = document.querySelector<HTMLElement>('[data-window-id="career"] [data-testid="career-stage"]');
       if (stage === null) return false;
       const selectors = [
@@ -190,9 +191,7 @@ test.describe('Career.app desktop', () => {
       });
 
       return usesProfessionalWrapping && hasNoHorizontalOverflow && allReachable;
-    });
-
-    expect(zoomContractHolds).toBe(true);
+    })).toBe(true);
   });
 });
 

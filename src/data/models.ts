@@ -24,12 +24,14 @@ export interface Project {
   kind: 'personal';
   category: string;
   title: string;
+  summary: string;
+  question: string;
+  decision: string;
   blurb: string;
   image?: string;
   imageAlt?: string;
   imageCaption?: string;
   repositoryUrl?: `https://github.com/${string}`;
-  repositoryPending?: true;
   tags: readonly string[];
   links: readonly ExternalLink[];
   nextSteps?: string;
@@ -48,6 +50,7 @@ export interface WorkCaseStudy {
   friction: string;
   ownership: string;
   technicalApproach: string;
+  rolloutTitle?: 'Sharing';
   rollout: string;
   outcome: string;
   result: string;

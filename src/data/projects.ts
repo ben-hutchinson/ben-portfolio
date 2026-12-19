@@ -3,10 +3,12 @@ import type { Project, ProjectId } from './models';
 export const projects = [
   {
     id: 'trivialise',
+    summary: 'Play trivia on a shared board with a phone as your controller. Rejoin the same game after a disconnect.',
+    question: 'What happens when a phone disconnects?',
+    decision: 'The room owns the game state. Reconnecting players can recover their place without relying on a phone to keep the board up to date.',
     kind: 'personal',
     category: 'Featured build',
     title: 'TRIVIALISE!',
-    repositoryPending: true,
     blurb:
       'An online trivia board game where knowledge earns movement, branching routes create choices, and tactical cards add chaos. A shared display and private phone controllers connect to authoritative realtime rooms, with reconnect recovery and deterministic game rules.',
     image: 'assets/ui/project-trivialise.webp',
@@ -22,6 +24,9 @@ export const projects = [
   },
   {
     id: 'pokeleximon',
+    summary: 'Generate and publish daily puzzles for Pokémon fans.',
+    question: 'How does a puzzle become a daily game?',
+    decision: 'Generation pipelines create puzzles, while publishing workflows and admin tools manage what reaches players.',
     repositoryUrl: 'https://github.com/ben-hutchinson/pokeleximon',
     kind: 'personal',
     category: 'Full-stack puzzle app',
@@ -34,6 +39,9 @@ export const projects = [
   },
   {
     id: 'safelog',
+    summary: 'Find and redact sensitive log entries locally.',
+    question: 'How can developers debug sensitive logs?',
+    decision: 'Keep detection, redaction and analysis on the developer’s own machine.',
     repositoryUrl: 'https://github.com/ben-hutchinson/safelog',
     kind: 'personal',
     category: 'Focused utility',
@@ -46,6 +54,9 @@ export const projects = [
   },
   {
     id: 'taskmon',
+    summary: 'Turn daily habits into offline encounters.',
+    question: 'How does progress survive a lost connection?',
+    decision: 'The installed web app keeps catches and progress in a local IndexedDB save.',
     repositoryUrl: 'https://github.com/ben-hutchinson/taskmon',
     kind: 'personal',
     category: 'Mini project',
@@ -58,10 +69,12 @@ export const projects = [
   },
   {
     id: 'annot8',
+    summary: 'Write and review changes inside the terminal.',
+    question: 'How can I separate my changes from an agent’s edits?',
+    decision: 'Compare the buffer with both Git HEAD and a snapshot taken before the agent started.',
     kind: 'personal',
     category: 'Working prototype / 5 November 2026',
     title: 'annot8',
-    repositoryPending: true,
     blurb: "I didn't like the terminal text editors out there....so I built my own",
     image: 'assets/ui/project-annot8.svg',
     tags: ['Python', 'Textual', 'Rich', 'Git', 'HTML / CSS / JavaScript', 'Cloudflare Pages'],
@@ -69,6 +82,9 @@ export const projects = [
   },
   {
     id: 'contour',
+    summary: 'Track activity on a 176 × 176 watch display.',
+    question: 'What needs to change every second?',
+    decision: 'Only the seconds redraw between minute updates. Bitmap lettering keeps the stats readable on a monochrome face.',
     kind: 'personal',
     category: 'Custom watch face',
     title: 'Contour',
@@ -81,6 +97,9 @@ export const projects = [
   },
   {
     id: 'retropie-console-hub',
+    summary: 'Browse a game library from the sofa.',
+    question: 'How do I browse games using only a controller?',
+    decision: 'The theme puts the game list, artwork and release details together so they can be read from across the room.',
     kind: 'personal',
     category: 'EmulationStation theme',
     title: 'RetroPie Console Hub',
@@ -94,6 +113,9 @@ export const projects = [
   },
   {
     id: 'jotter',
+    summary: 'Search local notes and meeting transcripts together.',
+    question: 'How can I find the discussion behind a note?',
+    decision: 'Attach an existing transcript to the note and include its text in local library search.',
     kind: 'personal',
     category: 'Native macOS app',
     title: 'Jotter',

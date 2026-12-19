@@ -1,3 +1,4 @@
+import { AppIcon } from './AppIcon';
 import { usePortfolio } from '../app/PortfolioContext';
 import type { AppId } from '../data/models';
 import { externalLinks } from '../data/externalLinks';
@@ -16,14 +17,23 @@ const linkedIn = externalLinks[1];
 const github = externalLinks[2];
 export function Dock() {
   const { state, dispatch } = usePortfolio();
-  const cvUrl = `${import.meta.env.BASE_URL}cv/ben-hutchinson-cv.pdf`;
 
   return (
     <nav className={styles.dock} aria-label="Portfolio applications">
       <div className={styles.apps}>
         {apps.map((app) => {
           const isActive = state.focusedAppId === app.appId;
+          const minimized = state.minimizedAppIds.includes(app.appId);
+          const open = state.openAppIds.includes(app.appId);
           const onClick = () => {
+            if (open && app.appId === 'projects' && state.activeProjectId) {
+              dispatch({ type: 'SELECT_PROJECT', projectId: state.activeProjectId });
+              return;
+            }
+            if (open && app.appId === 'work' && state.activeWorkId) {
+              dispatch({ type: 'SELECT_WORK', workId: state.activeWorkId });
+              return;
+            }
             if (app.route) dispatch({ type: 'NAVIGATE', route: { kind: app.route } });
             else dispatch({ type: 'OPEN_APP', appId: app.appId });
           };
@@ -34,9 +44,11 @@ export function Dock() {
               key={app.appId}
               onClick={onClick}
               aria-pressed={isActive}
+              data-state={minimized ? 'minimized' : open ? 'open' : 'closed'}
+              aria-description={minimized ? 'Minimized' : open ? 'Open' : undefined}
               data-dock-app-id={app.appId}
             >
-              {app.label}
+              <AppIcon appId={app.appId} />{app.label}
             </button>
           );
         })}
@@ -44,7 +56,6 @@ export function Dock() {
       <div className={styles.utilityLinks}>
         <a href={github.href} target="_blank" rel="noopener noreferrer"><UtilityIcon kind="github" />GitHub</a>
         <a href={linkedIn.href} target="_blank" rel="noopener noreferrer"><UtilityIcon kind="linkedin" />LinkedIn</a>
-        <a href={cvUrl} download="ben-hutchinson-cv.pdf"><UtilityIcon kind="cv" />Download CV</a>
       </div>
     </nav>
   );

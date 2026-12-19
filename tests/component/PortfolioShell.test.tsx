@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 describe('PortfolioShell', () => {
-  it('provides the shell landmarks and one canonical recruiter claim in the window layer', () => {
+  it('provides the shell landmarks and only the About window in the window layer', () => {
     renderShell();
 
     expect(screen.getByRole('banner')).toBeVisible();
@@ -23,10 +23,9 @@ describe('PortfolioShell', () => {
     expect(screen.getByRole('navigation', { name: 'Portfolio applications' })).toBeVisible();
     expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content');
     expect(screen.getByRole('contentinfo')).toBeVisible();
-    expect(screen.getByText('Migrated 50+ repositories to uv and ruff, reducing average build time by four minutes')).toBeVisible();
-    expect(screen.getAllByText('Migrated 50+ repositories to uv and ruff, reducing average build time by four minutes')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: /^Open .+ case study$/ })).toBeNull();
     expect(screen.getByRole('region', { name: 'About' })).toBeVisible();
-    expect(screen.getByRole('region', { name: 'Work' })).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'Work' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Work' })).toHaveAttribute('data-dock-app-id', 'work');
     expect(screen.getByRole('button', { name: 'Career' })).toHaveAttribute('data-dock-app-id', 'career');
   });
@@ -74,25 +73,21 @@ describe('PortfolioShell', () => {
     const defaultMatchMedia = window.matchMedia;
     vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
       ...defaultMatchMedia(query),
-      matches: query === '(min-width: 768px) and (pointer: fine)',
+      matches: query === '(min-width: 1000px) and (pointer: fine)',
     }));
     const user = userEvent.setup();
     renderShell();
 
     for (const [role, name] of [
       ['link', 'Skip to main content'],
+      ['link', 'Download CV'],
       ['button', 'Open About'],
       ['button', 'Open Career'],
       ['button', 'Open Work'],
-      ['button', 'Close About'],
       ['button', 'Minimize About'],
       ['button', 'Maximize About'],
+      ['button', 'Close About'],
       ['region', 'About content'],
-      ['button', 'Close Work'],
-      ['button', 'Minimize Work'],
-      ['button', 'Maximize Work'],
-      ['region', 'Work content'],
-      ['button', 'View Work'],
       ['button', 'Reset layout'],
       ['combobox', 'Portfolio command'],
       ['button', 'Run command'],
@@ -103,7 +98,6 @@ describe('PortfolioShell', () => {
       ['button', 'Contact'],
       ['link', 'GitHub'],
       ['link', 'LinkedIn'],
-      ['link', 'Download CV'],
     ] as const) {
       await user.tab();
       expect(screen.getByRole(role, { name })).toHaveFocus();

@@ -21,12 +21,28 @@ export function ProjectDetailApp(): JSX.Element | null {
     <article ref={detailRef} className={styles.detail} aria-labelledby="project-detail-title" data-project-detail={project.id}>
       <button className={styles.back} type="button" aria-label="Back to projects" onClick={() => dispatch({ type: 'OPEN_APP', appId: 'projects' })}>← Back to projects</button>
       <header className={styles.header}>
-        <p>Personal project / {project.id}</p>
+        <p>Personal project / {project.category}</p>
         <h1 id="project-detail-title">{project.title}</h1>
       </header>
+      <section className={styles.question}>
+        <h2>{project.question}</h2>
+        <p>{project.decision}</p>
+        {project.id === 'trivialise' && (
+          <figure className={styles.diagram}>
+            <figcaption>Conceptual game flow</figcaption>
+            <div>Phones <span>→</span> Game room <span>→</span> Shared display</div>
+          </figure>
+        )}
+      </section>
       {project.image && (
         <figure className={styles.preview}>
-          <ProjectMedia key={project.id} project={project} />
+          <a
+            href={`${import.meta.env.BASE_URL}${project.image}`}
+            target="_blank" rel="noopener noreferrer"
+            aria-label={`View ${project.title} screenshot full size`}
+          >
+            <ProjectMedia key={project.id} project={project} />
+          </a>
           {'imageCaption' in project && <figcaption>{project.imageCaption}</figcaption>}
         </figure>
       )}

@@ -2,6 +2,11 @@ import { expect, test, type Page } from '@playwright/test';
 import axe from 'axe-core';
 
 async function seriousCriticalAndContrastViolations(page: Page) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.allSettled(document.getAnimations().filter((animation) =>
+      animation.effect?.getTiming().iterations !== Infinity).map((animation) => animation.finished));
+  });
   await page.addScriptTag({ content: axe.source });
   return page.evaluate(async () => {
     const axeRunner = (window as unknown as {
@@ -24,6 +29,7 @@ test.describe('PORT-011 accessible shell', () => {
         ['#projects/trivialise', 'TRIVIALISE!'],
         ['#projects/taskmon', 'Taskmon'],
         ['#work/skao-software-catalogue', 'SKAO Software Catalogue'],
+        ['#work/ska-dashboard-tool', 'SKA Dashboard Tool'],
       ]) {
         await page.goto(`./${hash}`);
         await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
@@ -39,7 +45,7 @@ test.describe('PORT-011 accessible shell', () => {
       await page.goto('./#desktop');
       await page.reload();
       const input = page.getByRole('combobox', { name: 'Portfolio command' });
-      await input.click();
+      await input.press('ArrowDown');
       await expect(page.getByRole('option')).toHaveCount(6);
       expect(await seriousCriticalAndContrastViolations(page), `${viewport.width} defaults`).toEqual([]);
       await input.fill('project ');

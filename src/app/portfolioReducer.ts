@@ -43,7 +43,7 @@ function moveToEnd<T>(values: readonly T[], value: T): readonly T[] {
   return [...without(values, value), value];
 }
 
-function appRoute(appId: AppId): PortfolioRoute | null {
+function appRoute(appId: AppId): PortfolioRoute {
   switch (appId) {
     case 'work':
       return { kind: 'work' };
@@ -54,7 +54,7 @@ function appRoute(appId: AppId): PortfolioRoute | null {
     case 'contact':
       return { kind: 'contact' };
     case 'about':
-      return null;
+      return { kind: 'desktop' };
   }
 }
 
@@ -129,12 +129,8 @@ function openAndFocus(
   };
 }
 
-function routeForOpen(state: PortfolioState, appId: AppId): PortfolioRoute {
-  return appRoute(appId) ?? state.route;
-}
-
 function routeForMaximize(state: PortfolioState, appId: AppId): PortfolioRoute {
-  return routeTarget(state.route) === appId ? state.route : routeForOpen(state, appId);
+  return routeTarget(state.route) === appId ? state.route : appRoute(appId);
 }
 
 export function portfolioReducer(state: PortfolioState, action: PortfolioAction): PortfolioState {
@@ -155,7 +151,7 @@ export function portfolioReducer(state: PortfolioState, action: PortfolioAction)
       return openAndFocus(state, target, action.route, maximizedAppId, projectId, workId);
     }
     case 'OPEN_APP': {
-      const route = routeForOpen(state, action.appId);
+      const route = appRoute(action.appId);
       const projectId = action.appId === 'projects' ? null : state.activeProjectId;
       const workId = action.appId === 'work' ? null : state.activeWorkId;
       const { appId } = action;

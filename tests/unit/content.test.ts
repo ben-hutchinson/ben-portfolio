@@ -71,8 +71,8 @@ function workItems(): readonly WorkRecord[] {
   return workCatalogue.workItems ?? [];
 }
 
-function flagshipWork(): WorkRecord | undefined {
-  return workData.flagshipWork as WorkRecord | undefined;
+function migrationWork(): WorkRecord | undefined {
+  return workItems()[0];
 }
 
 function collectStrings(value: unknown): string[] {
@@ -258,33 +258,33 @@ describe('canonical portfolio content', () => {
   });
 
   it('keeps non-public SKAO actions absent instead of publishing placeholders', () => {
-    const skaoHrefs = collectHrefs(flagshipWork());
+    const skaoHrefs = collectHrefs(migrationWork());
 
     expect(skaoHrefs).toEqual([]);
     expect(skaoHrefs).not.toContain('#');
   });
 
-  it('stores the flagship migration sentence exactly once across canonical data', () => {
-    const canonicalStrings = collectStrings([profile, careerStages, flagshipWork(), projects, externalLinks]);
+  it('stores the migration sentence exactly once across canonical data', () => {
+    const canonicalStrings = collectStrings([profile, careerStages, migrationWork(), projects, externalLinks]);
     const sentenceOccurrences = canonicalStrings.filter((value) => value === canonicalMigrationSentence);
 
     expect(sentenceOccurrences).toHaveLength(1);
   });
 
-  it('keeps the flagship Work evidence in the approved first-person wording without Work technology data', () => {
-    expect(flagshipWork()?.result).toBe(
+  it('keeps the migration Work evidence in the approved first-person wording without Work technology data', () => {
+    expect(migrationWork()?.result).toBe(
       'Migrated 50+ repositories to uv and ruff, reducing average build time by four minutes',
     );
-    expect(flagshipWork()?.ownership).toBe('I proposed the uv/ruff migration.');
-    expect(flagshipWork()?.technicalApproach).toBe(
+    expect(migrationWork()?.ownership).toBe('I proposed the uv/ruff migration.');
+    expect(migrationWork()?.technicalApproach).toBe(
       'I designed the base-Makefile implementation and rollout.',
     );
-    expect(flagshipWork()).not.toHaveProperty('technologies');
+    expect(migrationWork()).not.toHaveProperty('technologies');
     expect(projects.every((project) => project.tags.length > 0)).toBe(true);
   });
 
   it('does not turn the verified result into annualised or extrapolated savings', () => {
-    const canonicalText = collectStrings([profile, careerStages, flagshipWork(), projects, externalLinks]).join(' ');
+    const canonicalText = collectStrings([profile, careerStages, migrationWork(), projects, externalLinks]).join(' ');
 
     expect(canonicalText).not.toMatch(/\b(annuali[sz]ed|annual|yearly|per[- ]year|a year|savings?)\b/i);
   });
@@ -292,15 +292,18 @@ describe('canonical portfolio content', () => {
   it('derives the professional Work catalogue and accepted IDs from the single typed collection', () => {
     const items = workItems();
 
-    expect(items).toHaveLength(2);
+    expect(items).toHaveLength(3);
+    expect(items[2]).toMatchObject({ id: 'ska-dashboard-tool', title: 'SKA Dashboard Tool' });
+    const dashboard = collectStrings(items[2]).join(' ');
+    for (const source of ['Jira', 'Confluence', 'Google Sheets', 'Primavera P6']) expect(dashboard).toContain(source);
     expect(items[0]).toMatchObject({
       id: 'uv-ruff-migration',
       outcome: 'The shared developer workflow became faster across the migrated repositories.',
       result: canonicalMigrationSentence,
     });
-    expect(flagshipWork()).toBe(items[0]);
+    expect(items[2]?.ownership).toMatch(/project lead and sole engineer/i);
     expect(workCatalogue.workIds).toEqual(items.map(({ id }) => id));
-    expect(workCatalogue.workIds).toEqual(['uv-ruff-migration', 'skao-software-catalogue']);
+    expect(workCatalogue.workIds).toEqual(['uv-ruff-migration', 'skao-software-catalogue', 'ska-dashboard-tool']);
     for (const item of items) {
       expect(workCatalogue.isWorkId?.(item.id)).toBe(true);
       expect(item).not.toHaveProperty('technologies');

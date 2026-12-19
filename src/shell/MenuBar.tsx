@@ -30,6 +30,9 @@ export function MenuBar() {
 
         <div className={styles.status}>
           <span className={styles.location}>{profile.location}</span>
+          <a className={styles.download} href={`${import.meta.env.BASE_URL}cv/ben-hutchinson-cv.pdf`} download="ben-hutchinson-cv.pdf">
+            Download CV <span aria-hidden="true">↓</span>
+          </a>
         </div>
       </div>
     </>

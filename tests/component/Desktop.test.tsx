@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PortfolioProvider, usePortfolio } from '../../src/app/PortfolioContext';
 import { profile } from '../../src/data/profile';
-import { flagshipWork } from '../../src/data/work';
 import { PortfolioShell } from '../../src/shell/PortfolioShell';
 
 function StateProbe() {
@@ -16,7 +15,7 @@ function installViewport(width: number, finePointer: boolean) {
   Object.defineProperty(window, 'matchMedia', {
     configurable: true,
     value: vi.fn((query: string) => ({
-      matches: query.includes('min-width: 768px') ? width >= 768 && finePointer : finePointer,
+      matches: query.includes('min-width: 1000px') ? width >= 1000 && finePointer : finePointer,
       media: query,
       onchange: null,
       addEventListener: vi.fn(),
@@ -64,33 +63,28 @@ describe('recruiter-first Desktop', () => {
     expect(screen.getByText(profile.location, { exact: true })).toBeVisible();
     expect(screen.getByRole('region', { name: 'About' })).toHaveTextContent(profile.role);
     expect(screen.getByRole('region', { name: 'About' })).toHaveTextContent(profile.availability);
+    expect(screen.getByRole('region', { name: 'About' })).toHaveTextContent('I’m passionate about security, automation, AI development and developer experience.');
     expect(screen.getByText(profile.positioning, { exact: true })).toBeVisible();
-    expect(screen.getAllByText(flagshipWork.result, { exact: true })).toHaveLength(1);
-    expect(screen.getByText(flagshipWork.result, { exact: true })).toBeVisible();
+    expect(screen.getByRole('region', { name: 'About' })).not.toHaveTextContent(/50\+ repos|migration|four minutes/i);
+    expect(screen.queryByRole('region', { name: 'Work' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'View work' })).toBeNull();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 1, name: profile.name })).toBeVisible();
   });
 
-  it('uses the accepted asymmetric default state and restores About as topmost', async () => {
+  it('starts and resets to About as the only open application', async () => {
     const user = userEvent.setup();
     renderDesktop();
 
     const initial = readState();
-    expect(initial.openAppIds).toEqual(['about', 'work']);
+    expect(initial.openAppIds).toEqual(['about']);
     expect(initial.focusedAppId).toBe('about');
-    expect(initial.windowOrder[initial.windowOrder.length - 1]).toBe('about');
-    expect(initial.windowPositions.work.y).toBeLessThan(initial.windowPositions.about.y);
+    expect(initial.windowOrder).toEqual(['about']);
     expect(Object.keys(initial.windowPositions)).toEqual(['about', 'work', 'career', 'projects', 'contact']);
 
-    const about = document.querySelector<HTMLElement>('[data-window-id="about"]');
-    const work = document.querySelector<HTMLElement>('[data-window-id="work"]');
-    expect(Number(about?.style.zIndex)).toBeGreaterThan(Number(work?.style.zIndex));
-
-    await user.click(screen.getByRole('region', { name: 'Work' }));
+    await user.click(screen.getByRole('button', { name: 'Career' }));
     await user.click(screen.getByRole('button', { name: 'Reset layout' }));
-    expect(readState()).toMatchObject({ focusedAppId: 'about', openAppIds: ['about', 'work'] });
-    const reset = readState();
-    expect(reset.windowOrder[reset.windowOrder.length - 1]).toBe('about');
+    expect(readState()).toEqual(initial);
   });
 
   it('provides the three locked reducer-backed secondary shortcuts', async () => {
@@ -106,9 +100,19 @@ describe('recruiter-first Desktop', () => {
     await user.click(screen.getByRole('button', { name: 'Open Work' }));
     expect(readState()).toMatchObject({ route: { kind: 'work' }, focusedAppId: 'work' });
     await user.click(screen.getByRole('button', { name: 'About' }));
-    expect(readState()).toMatchObject({ route: { kind: 'work' }, focusedAppId: 'about' });
+    expect(readState()).toMatchObject({ route: { kind: 'desktop' }, focusedAppId: 'about' });
     await user.click(screen.getByRole('button', { name: 'Open Career' }));
     expect(readState()).toMatchObject({ route: { kind: 'career' }, focusedAppId: 'career' });
+  });
+
+  it('gives each dock application a decorative SVG and visible label', () => {
+    renderDesktop();
+    const apps = [...document.querySelectorAll('[data-dock-app-id]')];
+    expect(apps).toHaveLength(5);
+    for (const app of apps) {
+      expect(app).toHaveTextContent(new RegExp(app.getAttribute('data-dock-app-id')!, 'i'));
+      expect(app.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    }
   });
 
   it('keeps every recruiter exit one action away', async () => {
@@ -124,11 +128,12 @@ describe('recruiter-first Desktop', () => {
     expect(window.location.hash).toBe('#contact');
   });
 
-  it('opens the desktop Featured Work action at its shareable Work detail', async () => {
+  it('opens a desktop Work row at its shareable Work detail', async () => {
     const user = userEvent.setup();
     renderDesktop();
 
-    await user.click(screen.getByRole('button', { name: 'View Work' }));
+    await user.click(screen.getByRole('button', { name: 'Open Work' }));
+    await user.click(screen.getByRole('button', { name: 'Open Python Dependency Migration case study' }));
     expect(window.location.hash).toBe('#work/uv-ruff-migration');
     expect(readState()).toMatchObject({
       route: { kind: 'workDetail', workId: 'uv-ruff-migration' },
@@ -145,6 +150,10 @@ describe('recruiter-first Desktop', () => {
     expect(screen.getByRole('heading', { level: 1, name: profile.name })).toBeVisible();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.queryByRole('button', { name: 'Open About' })).toBeNull();
+    expect(visibleFrames[0]).toHaveTextContent(profile.focus);
+    expect(visibleFrames[0]).not.toHaveTextContent(/50\+ repos|migration|four minutes|Python tooling/i);
+    expect(screen.queryByRole('button', { name: 'View work' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Reset layout' })).toBeNull();
     expect(visibleFrames[0]).not.toHaveAttribute('data-drag-enabled');
   });
 });

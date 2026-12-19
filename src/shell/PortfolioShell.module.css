@@ -2,7 +2,9 @@
   display: flex;
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--color-mint);
+  background-color: var(--color-lavender);
+  background-image: radial-gradient(circle, rgb(0 0 0 / 32%) 1px, transparent 1.2px);
+  background-size: 32px 32px;
   flex-direction: column;
 }
 
@@ -12,7 +14,13 @@
 .frame[data-expanded-section] { height: 100vh; height: 100dvh; }
 .frame[data-expanded-section] .main { overflow: hidden; }
 
-@media (min-width: 768px) and (pointer: fine) {
+@media (min-width: 1000px) and (pointer: fine) {
   .frame { height: 100vh; height: 100dvh; }
   .main { overflow: hidden; }
+}
+
+.footer { container-type: inline-size; position: sticky; bottom: 0; z-index: 110; }
+@media (max-width: 999px), (pointer: coarse), (pointer: none) {
+  .main { min-width: 0; }
+  .frame:has([data-micro-terminal]:focus-within) .footer { position: static; }
 }
