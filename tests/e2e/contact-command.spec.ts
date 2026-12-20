@@ -52,10 +52,9 @@ test.describe('Contact and optional Micro terminal paths', () => {
     const status = terminal.getByRole('status');
 
     await expect(terminal).toHaveAttribute('data-micro-terminal');
-    await expect(terminal).toContainText('portfolio command');
+    await expect(page.locator('[data-window-id="command"] [data-window-title]')).toHaveText('Portfolio Command');
     await expect(input).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Command', exact: true })).toHaveCount(0);
-    await expect(page.locator('[data-window-id="command"]')).toHaveCount(0);
+    await expect(page.locator('[data-window-id="command"]').getByTestId('micro-terminal')).toHaveCount(1);
 
     await input.fill('carear');
     await input.press('Enter');

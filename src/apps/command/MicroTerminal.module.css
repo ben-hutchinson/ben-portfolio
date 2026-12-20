@@ -11,10 +11,9 @@
   overflow: hidden;
   font: 500 1rem/1.3 var(--font-display);
 }
-@media (min-width: 1000px) and (pointer: fine) {
-  .terminal { position: absolute; top: 50%; translate: 0 -50%; max-height: 100%; }
-  .terminal:focus-within { z-index: 10; }
-}
+.terminal[data-framed] { height: 100%; border: none; border-radius: 0; box-shadow: none; }
+.terminal[data-framed] :is(.help,.matches) { flex: 1 1 auto; min-height: 0; }
+.terminal[data-framed] .form { flex-shrink: 0; padding-right: 24px; }
 .titleBar {
   display: flex;
   gap: .7rem;

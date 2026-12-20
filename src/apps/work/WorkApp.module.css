@@ -135,7 +135,7 @@
 .boundary h2 { margin: 0 0 var(--space-2); font-size: 0.78rem; text-transform: uppercase; }
 .boundary p { margin: 0; line-height: 1.5; }
 
-@media (max-width: 840px) {
+@container (max-width: 840px) {
   .catalogueEntry { grid-template-columns: 1fr; }
   .catalogueEntry .header { border-right: 0; border-bottom: var(--border-width) solid; gap: 8px; }
   .header { grid-template-columns: minmax(0, 1fr); padding: var(--space-4); }

@@ -1,6 +1,10 @@
 import type { AppId } from '../data/models';
 
 const artwork = {
+  command: <>
+    <rect x="2" y="5" width="36" height="30" rx="4" fill="var(--color-ink)" />
+    <path d="m9 14 6 6-6 6m11 0h10" stroke="var(--color-green)" strokeWidth="3.5" />
+  </>,
   about: <>
     <rect x="2" y="9" width="36" height="28" rx="4" fill="var(--color-paper)" />
     <rect x="15" y="2" width="10" height="10" rx="2" fill="var(--color-coral)" />

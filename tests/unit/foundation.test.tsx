@@ -74,12 +74,12 @@ describe('Portfolio OS foundation', () => {
     expect(screen.queryByText('ruff', { exact: true })).not.toBeInTheDocument();
   });
 
-  it('mounts the compact terminal on Desktop without retaining Command-window UI', () => {
+  it('mounts a single labelled terminal on the desktop route', () => {
     render(<App />);
 
     const terminal = screen.getByTestId('micro-terminal');
     expect(terminal).toHaveAttribute('data-micro-terminal');
-    expect(terminal).toHaveTextContent('portfolio command');
+    expect(terminal).toHaveTextContent('> help');
     expect(within(terminal).getByRole('combobox', { name: 'Portfolio command' })).toBeVisible();
     expect(screen.queryByRole('button', { name: /^Command$/ })).not.toBeInTheDocument();
     expect(screen.queryByText('Optional shortcut')).not.toBeInTheDocument();

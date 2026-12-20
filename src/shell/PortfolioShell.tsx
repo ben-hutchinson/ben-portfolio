@@ -1,4 +1,5 @@
 import { usePortfolio } from '../app/PortfolioContext';
+import { DESKTOP_QUERY, useMediaQuery } from '../hooks/useMediaQuery';
 import { Dock } from './Dock';
 import { Desktop } from './Desktop';
 import { LiveRegion } from './LiveRegion';
@@ -7,7 +8,9 @@ import styles from './PortfolioShell.module.css';
 
 export function PortfolioShell() {
   const { state } = usePortfolio();
-  const expandedSection = state.maximizedAppId === 'work' || state.maximizedAppId === 'projects';
+  const desktop = useMediaQuery(DESKTOP_QUERY);
+  const expandedSection = state.maximizedAppId !== null
+    && (desktop || (state.maximizedAppId !== 'command' && state.maximizedAppId !== 'about'));
 
   return (
     <div className={styles.frame} data-expanded-section={expandedSection || undefined}>

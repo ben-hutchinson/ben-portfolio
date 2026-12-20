@@ -8,7 +8,7 @@ export function BrandMark({ className, decorative = true }: BrandMarkProps) {
     <img
       className={className}
       data-testid="portfolio-os-mark"
-      src={`${import.meta.env.BASE_URL}favicon.svg`}
+      src={`${import.meta.env.BASE_URL}favicon.svg?v=bismuth-1`}
       width="40" height="40"
       aria-hidden={decorative || undefined}
       alt={decorative ? '' : 'Portfolio OS'}

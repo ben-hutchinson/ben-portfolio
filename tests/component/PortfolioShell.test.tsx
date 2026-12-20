@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 describe('PortfolioShell', () => {
-  it('provides the shell landmarks and only the About window in the window layer', () => {
+  it('provides the shell landmarks and floating About and Portfolio Command windows', () => {
     renderShell();
 
     expect(screen.getByRole('banner')).toBeVisible();
@@ -25,6 +25,7 @@ describe('PortfolioShell', () => {
     expect(screen.getByRole('contentinfo')).toBeVisible();
     expect(screen.queryByRole('button', { name: /^Open .+ case study$/ })).toBeNull();
     expect(screen.getByRole('region', { name: 'About' })).toBeVisible();
+    expect(screen.getByRole('region', { name: 'Portfolio Command' })).toBeVisible();
     expect(screen.queryByRole('region', { name: 'Work' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Work' })).toHaveAttribute('data-dock-app-id', 'work');
     expect(screen.getByRole('button', { name: 'Career' })).toHaveAttribute('data-dock-app-id', 'career');
@@ -84,18 +85,27 @@ describe('PortfolioShell', () => {
       ['button', 'Open About'],
       ['button', 'Open Career'],
       ['button', 'Open Work'],
+      ['button', 'Open Projects'],
+      ['button', 'Open Contact'],
       ['button', 'Minimize About'],
       ['button', 'Maximize About'],
       ['button', 'Close About'],
       ['region', 'About content'],
-      ['button', 'Reset layout'],
+      ['button', 'Resize About'],
+      ['button', 'Minimize Portfolio Command'],
+      ['button', 'Maximize Portfolio Command'],
+      ['button', 'Close Portfolio Command'],
+      ['region', 'Portfolio Command content'],
       ['combobox', 'Portfolio command'],
       ['button', 'Run command'],
+      ['button', 'Resize Portfolio Command'],
+      ['button', 'Reset layout'],
       ['button', 'About'],
       ['button', 'Work'],
       ['button', 'Career'],
       ['button', 'Projects'],
       ['button', 'Contact'],
+      ['button', 'Portfolio Command'],
       ['link', 'GitHub'],
       ['link', 'LinkedIn'],
     ] as const) {

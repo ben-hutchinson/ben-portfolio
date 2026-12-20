@@ -191,7 +191,7 @@ describe('MicroTerminal', () => {
     await user.keyboard('{ArrowDown}');
     await user.click(screen.getByRole('button', { name: 'Career' }));
     expect(screen.queryByTestId('micro-terminal')).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Reset layout' }));
+    await user.click(screen.getByRole('button', { name: 'About' }));
     expect(window.location.hash).toBe('#desktop');
     expect(input()).not.toHaveAttribute('aria-activedescendant');
     expect(input()).toHaveAttribute('aria-expanded', 'false');
@@ -201,22 +201,21 @@ describe('MicroTerminal', () => {
     expect(window.location.hash).toBe('#career');
   });
 
-  it('renders the permanent Desktop-only terminal with semantic hooks and no Command-window clutter', () => {
+  it('hosts a single terminal inside the desktop Portfolio Command window', () => {
     renderTerminal();
 
     const surface = terminal();
     expect(surface).toHaveAttribute('data-micro-terminal');
-    expect(surface).toHaveTextContent('portfolio command');
+    expect(screen.getByRole('region', { name: 'Portfolio Command' })).toContainElement(surface);
     expect(input()).toBeVisible();
     expect(within(surface).getByRole('button', { name: 'Run command' })).toBeVisible();
-    expect(screen.queryByRole('button', { name: /^Command$/ })).not.toBeInTheDocument();
-    expect(document.querySelector('[data-window-id="command"]')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Portfolio Command' })).toHaveAttribute('data-dock-app-id', 'command');
     expect(screen.queryByText('Optional shortcut')).not.toBeInTheDocument();
     expect(screen.queryByText('Command palette')).not.toBeInTheDocument();
     expect(within(surface).queryByRole('log')).not.toBeInTheDocument();
   });
 
-  it('does not render outside the Desktop route', () => {
+  it('hides the terminal on a maximized Career route', () => {
     renderTerminal('#career');
 
     expect(screen.queryByTestId('micro-terminal')).not.toBeInTheDocument();

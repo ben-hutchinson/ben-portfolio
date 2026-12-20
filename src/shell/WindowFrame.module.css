@@ -130,3 +130,28 @@
   .titleBar { flex-wrap: wrap; }
   .controls { margin-left: auto; }
 }
+
+.frame[data-window-id="command"] .content { padding: 0; overflow: hidden; }
+.frame[data-window-id="command"] .title { font-size: 1rem; padding-inline: 10px; gap: 6px; }
+.frame[data-window-id="command"] .title svg { width: 22px; }
+.frame:is([data-window-id="work"],[data-window-id="projects"],[data-window-id="contact"]) .content {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.resize:enabled {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  color: var(--color-ink);
+  background: var(--color-paper);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+.frame[data-window-id="command"] .resize { color: var(--color-paper); background: var(--color-ink); }
+.frame .resize:is(:focus-visible,:hover) { color: var(--color-ink); background: var(--color-yellow); outline-offset: -3px; }

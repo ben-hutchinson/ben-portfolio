@@ -51,6 +51,7 @@ test.describe('Career.app desktop', () => {
     await page.getByRole('button', { name: 'Minimize Career' }).click();
     await page.locator('[data-dock-app-id="career"]').click();
     await expect(page.locator(careerFrame)).toBeVisible();
+    await page.getByRole('button', { name: 'Restore Career' }).click();
     await page.getByRole('button', { name: 'Maximize Career' }).click();
     await expect(page.getByRole('button', { name: 'Restore Career' })).toBeVisible();
     await page.getByRole('button', { name: 'Close Career' }).click();
@@ -130,6 +131,8 @@ test.describe('Career.app desktop', () => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto('./#career');
 
+    await expect(page.locator('[data-window-control="reset-layout"]')).toBeHidden();
+    await page.getByRole('button', { name: 'Restore Career' }).click();
     const controlsAreClear = await page.evaluate(() => {
       const reset = document.querySelector<HTMLElement>('[data-window-control="reset-layout"]');
       const targets = [

@@ -3,9 +3,9 @@ import type { AppId } from '../data/models';
 import { usePortfolio } from '../app/PortfolioContext';
 import styles from './Desktop.module.css';
 
-export type DesktopShortcutAppId = Extract<AppId, 'about' | 'career' | 'work'>;
+export type DesktopShortcutAppId = Exclude<AppId, 'command'>;
 
-const labels = { about: 'About', career: 'Career', work: 'Work' } as const;
+const labels = { about: 'About', career: 'Career', work: 'Work', projects: 'Projects', contact: 'Contact' } as const;
 
 export function DesktopShortcut({ appId }: { readonly appId: DesktopShortcutAppId }) {
   const { dispatch } = usePortfolio();

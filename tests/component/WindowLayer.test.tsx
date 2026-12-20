@@ -49,10 +49,9 @@ function StateProbe() {
 
 function desktopPositions() {
   const state = JSON.parse(screen.getByRole('status', { name: 'portfolio state' }).textContent ?? '{}') as {
-    windowPositions: Record<'about' | 'work' | 'career' | 'projects' | 'contact', { x: number; y: number }>;
+    windowPositions: Record<'about' | 'work' | 'career' | 'projects' | 'contact' | 'command', { x: number; y: number }>;
   };
-  const { about, work, career, projects, contact } = state.windowPositions;
-  return { about, work, career, projects, contact };
+  return state.windowPositions;
 }
 
 function renderLayer() {
@@ -92,9 +91,9 @@ describe('WindowLayer', () => {
 
     await userEvent.setup().click(screen.getByRole('button', { name: 'Work' }));
     await userEvent.setup().click(screen.getByRole('button', { name: 'Restore Work' }));
-    expect(WINDOW_APP_ORDER).toEqual(['about', 'work', 'career', 'projects', 'contact']);
+    expect(WINDOW_APP_ORDER).toEqual(['about', 'work', 'career', 'projects', 'contact', 'command']);
     const sourceOrder = [...document.querySelectorAll('[data-window-id]')].map((node) => node.getAttribute('data-window-id'));
-    expect([...sourceOrder].sort()).toEqual(['about', 'work']);
+    expect([...sourceOrder].sort()).toEqual(['about', 'command', 'work']);
     const about = document.querySelector('[data-window-id="about"]') as HTMLElement;
     const work = document.querySelector('[data-window-id="work"]') as HTMLElement;
     expect(Number(about.style.zIndex)).toBeLessThan(Number(work.style.zIndex));
@@ -105,15 +104,16 @@ describe('WindowLayer', () => {
     expect(Number(about.style.zIndex)).toBeGreaterThan(Number(work.style.zIndex));
   });
 
-  it('restores only About after closing the final frame', async () => {
+  it('restores About and Command after closing the final frame', async () => {
     installFinePointer();
     const user = userEvent.setup();
     renderLayer();
+    await user.click(screen.getByRole('button', { name: 'Close Portfolio Command' }));
     await user.click(screen.getByRole('button', { name: 'Close About' }));
     expect(document.querySelectorAll('[data-window-id]')).toHaveLength(0);
     await user.click(screen.getByRole('button', { name: 'Reset layout' }));
     expect([...document.querySelectorAll('[data-window-id]')].map((node) => node.getAttribute('data-window-id')))
-      .toEqual(['about']);
+      .toEqual(['about', 'command']);
     expect(screen.getByRole('status', { name: 'portfolio state' })).toHaveTextContent('"focusedAppId":"about"');
   });
 

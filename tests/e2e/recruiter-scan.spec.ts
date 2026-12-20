@@ -20,12 +20,12 @@ test.describe('recruiter-first desktop', () => {
       await expect(locator).toBeVisible();
       expect((await locator.boundingBox())?.y).toBeLessThan(1000);
     }
-    await expect(page.locator('[data-window-id]')).toHaveCount(1);
+    await expect(page.locator('[data-window-id]')).toHaveCount(2);
     await expect(page.locator('[data-window-id="about"]')).toBeVisible();
     await expect(page.getByRole('region', { name: 'About content' }).locator('a, button')).toHaveCount(0);
     await expect(page.getByRole('heading', { level: 1, name: 'Ben Hutchinson' })).toHaveCount(1);
 
-    const shortcuts = ['about', 'career', 'work'] as const;
+    const shortcuts = ['about', 'career', 'work', 'projects', 'contact'] as const;
     for (const appId of shortcuts) {
       const name = `Open ${appId[0].toUpperCase()}${appId.slice(1)}`;
       await expect(page.getByRole('button', { name })).toHaveAttribute('data-desktop-shortcut-app-id', appId);
@@ -74,7 +74,7 @@ test.describe('recruiter-first mobile', () => {
     await page.getByRole('button', { name: 'About', exact: true }).click();
     await expect(page).toHaveURL(/#desktop$/);
     await expect(about).toBeVisible();
-    await expect(page.locator('[data-dock-app-id="work"]')).toHaveAttribute('data-state', 'open');
+    await expect(page.locator('[data-dock-app-id="work"]')).toHaveAttribute('data-state', 'minimized');
     await expect(page.getByRole('combobox', { name: 'Portfolio command' })).not.toBeFocused();
   });
 });

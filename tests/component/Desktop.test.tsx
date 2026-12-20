@@ -45,7 +45,7 @@ function readState() {
     openAppIds: string[];
     focusedAppId: string | null;
     windowOrder: string[];
-    windowPositions: Record<'about' | 'work' | 'career' | 'projects' | 'contact', { x: number; y: number }>;
+    windowPositions: Record<'about' | 'work' | 'career' | 'projects' | 'contact' | 'command', { x: number; y: number }>;
   };
 }
 
@@ -72,26 +72,29 @@ describe('recruiter-first Desktop', () => {
     expect(screen.getByRole('heading', { level: 1, name: profile.name })).toBeVisible();
   });
 
-  it('starts and resets to About as the only open application', async () => {
+  it('starts and resets to About focused above Portfolio Command', async () => {
     const user = userEvent.setup();
     renderDesktop();
 
     const initial = readState();
-    expect(initial.openAppIds).toEqual(['about']);
+    expect(initial.openAppIds).toEqual(['about', 'command']);
     expect(initial.focusedAppId).toBe('about');
-    expect(initial.windowOrder).toEqual(['about']);
-    expect(Object.keys(initial.windowPositions)).toEqual(['about', 'work', 'career', 'projects', 'contact']);
+    expect(initial.windowOrder).toEqual(['command', 'about']);
+    expect(Object.keys(initial.windowPositions).sort()).toEqual(['about', 'career', 'command', 'contact', 'projects', 'work']);
 
     await user.click(screen.getByRole('button', { name: 'Career' }));
+    await user.click(screen.getByRole('button', { name: 'Restore Career' }));
     await user.click(screen.getByRole('button', { name: 'Reset layout' }));
     expect(readState()).toEqual(initial);
   });
 
-  it('provides the three locked reducer-backed secondary shortcuts', async () => {
+  it('provides five desktop shortcuts in reading order', async () => {
     const user = userEvent.setup();
     renderDesktop();
 
-    const shortcuts = ['about', 'career', 'work'] as const;
+    const shortcuts = ['about', 'career', 'work', 'projects', 'contact'] as const;
+    expect([...document.querySelectorAll<HTMLElement>('[data-desktop-shortcut-app-id]')]
+      .map((button) => button.dataset.desktopShortcutAppId)).toEqual(shortcuts);
     expect(shortcuts.map((appId) => (
       screen.getByRole('button', { name: `Open ${appId[0].toUpperCase()}${appId.slice(1)}` })
         .getAttribute('data-desktop-shortcut-app-id')
@@ -108,11 +111,25 @@ describe('recruiter-first Desktop', () => {
   it('gives each dock application a decorative SVG and visible label', () => {
     renderDesktop();
     const apps = [...document.querySelectorAll('[data-dock-app-id]')];
-    expect(apps).toHaveLength(5);
+    expect(apps).toHaveLength(6);
     for (const app of apps) {
-      expect(app).toHaveTextContent(new RegExp(app.getAttribute('data-dock-app-id')!, 'i'));
+      if (app.getAttribute('data-dock-app-id') === 'command') expect(app).toHaveAccessibleName('Portfolio Command');
+      else expect(app).toHaveTextContent(new RegExp(app.getAttribute('data-dock-app-id')!, 'i'));
       expect(app.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     }
+  });
+
+  it('returns from maximized Work via the Command utility without popping Work out behind it', async () => {
+    const user = userEvent.setup();
+    renderDesktop();
+    await user.click(screen.getByRole('button', { name: 'Close Portfolio Command' }));
+    await user.click(screen.getByRole('button', { name: 'Open Work' }));
+    await user.click(screen.getByRole('button', { name: 'Portfolio Command' }));
+    expect(readState().focusedAppId).toBe('command');
+    expect(screen.getByRole('button', { name: 'Work' })).toHaveAttribute('data-state', 'minimized');
+    expect(screen.queryByRole('region', { name: 'Work' })).toBeNull();
+    expect(screen.getByRole('combobox', { name: 'Portfolio command' })).toBeVisible();
+    expect(window.location.hash).toBe('#desktop');
   });
 
   it('keeps every recruiter exit one action away', async () => {
@@ -155,5 +172,7 @@ describe('recruiter-first Desktop', () => {
     expect(screen.queryByRole('button', { name: 'View work' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Reset layout' })).toBeNull();
     expect(visibleFrames[0]).not.toHaveAttribute('data-drag-enabled');
+    expect(screen.getByTestId('micro-terminal')).toBeVisible();
+    expect(document.querySelector('[data-dock-app-id="command"], [data-window-id="command"], [data-window-control="resize"]')).toBeNull();
   });
 });

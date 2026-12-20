@@ -20,11 +20,11 @@ afterEach(() => {
 });
 
 describe('Dock', () => {
-  it('keeps the five application buttons in the stable dock order', () => {
+  it('places the desktop Command utility after five application buttons', () => {
     renderDock();
 
-    const controls = screen.getAllByRole('button').map((control) => control.textContent?.trim());
-    expect(controls).toEqual(['About', 'Work', 'Career', 'Projects', 'Contact']);
+    const controls = screen.getAllByRole('button').map((control) => control.getAttribute('aria-label') ?? control.textContent?.trim());
+    expect(controls).toEqual(['About', 'Work', 'Career', 'Projects', 'Contact', 'Portfolio Command']);
     expect(screen.queryByRole('link', { name: /download cv/i })).toBeNull();
   });
 
@@ -59,7 +59,7 @@ describe('Dock', () => {
     renderDock(hash);
     const app = screen.getByRole('button', { name });
     await user.click(screen.getByRole('button', { name: 'Career' }));
-    expect(app).toHaveAttribute('data-state', 'open');
+    expect(app).toHaveAttribute('data-state', 'minimized');
     await user.click(app);
     expect(window.location.hash).toBe(hash);
     expect(app).toHaveAttribute('aria-pressed', 'true');
@@ -69,7 +69,7 @@ describe('Dock', () => {
     const user = userEvent.setup();
     renderDock();
 
-    for (const name of ['About', 'Work', 'Career', 'Projects', 'Contact', 'GitHub', 'LinkedIn']) {
+    for (const name of ['About', 'Work', 'Career', 'Projects', 'Contact', 'Portfolio Command', 'GitHub', 'LinkedIn']) {
       await user.tab();
       expect(screen.getByRole(name === 'GitHub' || name === 'LinkedIn' ? 'link' : 'button', { name })).toHaveFocus();
     }

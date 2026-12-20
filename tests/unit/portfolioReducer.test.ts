@@ -49,20 +49,19 @@ describe('createInitialPortfolioState', () => {
 
     expect(initial).toEqual({
       route: { kind: 'desktop' },
-      openAppIds: ['about'],
+      openAppIds: ['about', 'command'],
       focusedAppId: 'about',
       minimizedAppIds: [],
       maximizedAppId: null,
-      windowOrder: ['about'],
+      windowOrder: ['command', 'about'],
       windowPositions: DEFAULT_WINDOW_POSITIONS,
+      windowSizes: {},
       activeCareerStageId: 'graduate',
       activeProjectId: null,
       activeWorkId: null,
     });
     expect(reset).toEqual(initial);
-    expect(Object.keys(initial.windowPositions)).toEqual(['about', 'work', 'career', 'projects', 'contact']);
-    expect([...initial.openAppIds] as readonly string[]).not.toContain('command');
-    expect([...initial.windowOrder] as readonly string[]).not.toContain('command');
+    expect(Object.keys(initial.windowPositions).sort()).toEqual(['about', 'career', 'command', 'contact', 'projects', 'work']);
     expectWindowInvariants(initial);
   });
 });
@@ -98,6 +97,7 @@ describe('portfolioReducer routes', () => {
       expect(state.openAppIds).toContain(target);
       expect(state.minimizedAppIds).not.toContain(target);
       expect(state.focusedAppId).toBe(target);
+      expect(state.maximizedAppId).toBe(target);
       expect(last(state.windowOrder)).toBe(target);
       if (route.kind === 'project') expect(state.activeProjectId).toBe(route.projectId);
       if (route.kind === 'workDetail') expect(state.activeWorkId).toBe(route.workId);
@@ -112,7 +112,7 @@ describe('portfolioReducer action contract', () => {
   const cases: readonly [string, (state: ReturnType<typeof createInitialPortfolioState>) => void][] = [
     ['NAVIGATE restores a minimized route target and clears another maximization', (state) => {
       const next = portfolioReducer(portfolioReducer(state, { type: 'MAXIMIZE_WINDOW', appId: 'work' }), { type: 'NAVIGATE', route: { kind: 'career' } });
-      expect(next).toMatchObject({ route: { kind: 'career' }, focusedAppId: 'career', maximizedAppId: null });
+      expect(next).toMatchObject({ route: { kind: 'career' }, focusedAppId: 'career', maximizedAppId: 'career' });
       expect(next.openAppIds).toContain('career');
     }],
     ['OPEN_APP restores and focuses an app while selecting only its base hash route', (state) => {
@@ -179,6 +179,21 @@ describe('portfolioReducer action contract', () => {
       expect(next.openAppIds).not.toContain('projects');
       expect(next.minimizedAppIds).not.toContain('projects');
       expect(next.windowOrder).not.toContain('projects');
+    }],
+    ['RESIZE_WINDOW stores size and origin without changing the desktop route', (state) => {
+      const size = { width: 530, height: 420 };
+      const position = { x: 80, y: 100 };
+      const action = { type: 'RESIZE_WINDOW', appId: 'command', size, position } as const;
+      const next = portfolioReducer(state, action);
+      expect(next.windowSizes).toEqual({ command: size });
+      expect(portfolioReducer(next, action)).toBe(next);
+      expect(next.windowPositions.command).toEqual(position);
+      expect(next.route).toEqual(state.route);
+      const maximized = portfolioReducer(next, { type: 'MAXIMIZE_WINDOW', appId: 'command' });
+      expect(portfolioReducer(maximized, action)).toBe(maximized);
+      const closed = portfolioReducer(next, { type: 'CLOSE_WINDOW', appId: 'command' });
+      expect(portfolioReducer(closed, action)).toBe(closed);
+      expect(portfolioReducer(next, { type: 'RESET_LAYOUT' })).toEqual(createInitialPortfolioState());
     }],
     ['MOVE_WINDOW changes an open app position only', (state) => {
       const next = portfolioReducer(state, { type: 'MOVE_WINDOW', appId: 'about', position: { x: 123, y: 456 } });
@@ -269,7 +284,7 @@ describe('portfolioReducer no-ops', () => {
 });
 
 describe('portfolioReducer edge transitions', () => {
-  it('keeps terminal-free window state while opening, focusing, maximizing, minimizing, and closing applications', () => {
+  it('minimizes the maximized app on desktop return while preserving access through the dock', () => {
     const work = portfolioReducer(createInitialPortfolioState(), { type: 'NAVIGATE', route: { kind: 'work' } });
     const openedAbout = portfolioReducer(work, { type: 'OPEN_APP', appId: 'about' });
     const maximizedContact = portfolioReducer(openedAbout, { type: 'MAXIMIZE_WINDOW', appId: 'contact' });
@@ -279,6 +294,8 @@ describe('portfolioReducer edge transitions', () => {
     expect(openedAbout.route).toEqual({ kind: 'desktop' });
     expect(openedAbout.openAppIds).toEqual(work.openAppIds);
     expect(openedAbout.focusedAppId).toBe('about');
+    expect(openedAbout.minimizedAppIds).toContain('work');
+    expect(openedAbout.windowOrder).toEqual(['command', 'about']);
     expect(maximizedContact.route).toEqual({ kind: 'contact' });
     expect(minimizedAbout.route).toEqual({ kind: 'contact' });
     expect(closedContact.route).toEqual({ kind: 'desktop' });

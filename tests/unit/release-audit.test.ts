@@ -13,12 +13,12 @@ const execFileAsync = promisify(execFile);
 const releaseInputSha256 = {
   'package.json': '8683a71b1187d9bffd610e3a8cbc78d1340e6135c5c95d8daa52e24d04872d71',
   'package-lock.json': '9673b4caf416cde42bcfc5e87635381c279d81f4fe54695151ff70aa559f5f00',
-  'index.html': 'a3c6b6a4c021ff9480dc4effafc4fb581ea6d875088cce8039b6077ee47c210d',
+  'index.html': 'bab3d18b867cd17baf546aa2f320ed85bef08bf6f259e42f06dda527793c7a1e',
 } as const;
 const darwinVisualBaselines = {
-  'career-1440x1000.png': '9343f66ce4847976d1a0943c1ff184e44387a5fb6d00812ac8659de85c63514b',
-  'career-390x844.png': 'd64f75cfed88096833bfb044441876fe28190a94397af4c55347051895104ce0',
-  'desktop-1440x1000.png': '424cb0c1ec71a9877963da33e2129ead5ce76d56650b49810e2f86b8bda2ef5a',
+  'career-1440x1000.png': 'd81f762030e50252ff1d81481e8cce7db848972a816a3a1a1398a6da66daa789',
+  'career-390x844.png': '3f3c595d77b8c61159e6cad7b7cf86ff4472bab4ace8dc5ec17beb3e2c630add',
+  'desktop-1440x1000.png': '456580c302c767ed8d8f8eece72f28a0232152bfc171e43674d67d362b0c8239',
   'desktop-390x844.png': '647ff66f14c5062623dafda2cf982dd3bdcc45c405fc660207a31e464d6e245c',
 } as const;
 const linuxVisualBaselines = {
@@ -97,6 +97,7 @@ describe('PORT-013 release audit', () => {
     for (const protectedAsset of [
       'public/cv/ben-hutchinson-cv.pdf',
       'public/favicon.svg',
+      'public/bismuth.png',
       'public/assets/ui/project-pokeleximon.webp',
       'public/assets/ui/project-safelog.webp',
     ]) {
@@ -145,6 +146,9 @@ describe('PORT-013 release audit', () => {
 describe('PORT-014 release audit', () => {
   it('ships the approved bismuth favicon geometry and palette', async () => {
     const favicon = await readFile(path.join(repositoryRoot, 'public/favicon.svg'), 'utf8');
+    const fallback = await readFile(path.join(repositoryRoot, 'public/bismuth.png'));
+    expect(fallback.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+    expect([fallback.readUInt32BE(16), fallback.readUInt32BE(20)]).toEqual([180, 180]);
     expect(favicon).toContain('viewBox="0 0 40 40"');
     expect(favicon).toContain('fill="#B8A9FA"');
     expect(favicon).toContain('fill="#FFD23F"');
@@ -172,9 +176,9 @@ describe('PORT-019 release hardening', () => {
       '#work/uv-ruff-migration',
       'Problem, ownership, approach, rollout, outcome, result, and public-detail boundaries',
       'no Work technologies',
-      'Desktop and mobile open only About by default',
+      'Desktop opens two floating windows by default, About and Command',
       'Give all three stories equal prominence',
-      'starts open with help on desktop and mobile',
+      'Command is a movable, closable desktop window and an inline home utility on mobile',
       'Lavender wallpaper',
     ]) {
       expect(acceptedDocumentation).toContain(acceptedContract);
@@ -183,8 +187,8 @@ describe('PORT-019 release hardening', () => {
     for (const obsoleteConcept of [
       /Menu bar with identity, primary navigation, and status/i,
       /The menu bar is navigation, not decoration/i,
-      /Command window/i,
-      /CommandWindow/i,
+      /Desktop and mobile open only About by default/i,
+      /Command window on mobile/i,
       /CommandApp/i,
       /workEntries/i,
       /- Technologies\n- Public-detail boundaries/i,

@@ -9,7 +9,7 @@
 .diagram { margin: 20px 0 0; }
 .diagram figcaption { font: 700 .8rem var(--font-ui); margin-bottom: 8px; }
 .diagram div { display: flex; justify-content: space-evenly; align-items: center; text-align: center; gap: 8px; padding: 14px; background: var(--color-lavender); font-weight: 800; border: var(--border-width) solid; }
-@media (max-width: 480px) {
+@container (max-width: 480px) {
   .diagram div { flex-direction: column; }
   .diagram span { transform: rotate(90deg); }
 }
@@ -28,7 +28,7 @@
 .evidence li { padding: .28rem .55rem; border: var(--border-width) solid var(--color-ink); background: var(--color-paper); font: 700 .8rem/1.4 var(--font-ui); }
 .actions { display: flex; padding: var(--space-3); border: var(--border-heavy) solid var(--color-ink); background: var(--color-orange); gap: var(--space-3); flex-wrap: wrap; box-shadow: var(--shadow-hard-small); }
 .actions a { min-height: 44px; padding: .65rem .9rem; border: var(--border-width) solid var(--color-ink); background: var(--color-paper); color: var(--color-ink); font-weight: 900; }
-@media (max-width: 640px) { .header h1 { overflow-wrap: break-word; } .evidence { grid-template-columns: minmax(0, 1fr); } .evidence section + section { border-left: 0; } }
+@container (max-width: 640px) { .header h1 { overflow-wrap: break-word; } .evidence { grid-template-columns: minmax(0, 1fr); } .evidence section + section { border-left: 0; } }
 
 .caseStudy { display: grid; gap: var(--space-4); }
 .caseStudy section { padding: var(--space-4); border-bottom: var(--border-width) solid var(--color-ink); }

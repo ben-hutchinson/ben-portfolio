@@ -105,13 +105,13 @@ The portfolio contains one Desktop shell and five primary applications:
 4. Projects
 5. Contact
 
-The dock has exactly five application controls for About, Work, Career, Projects and Contact. On wide screens it also exposes GitHub and LinkedIn. Keep Download CV in the header on every route.
+The dock has exactly five application controls for About, Work, Career, Projects and Contact. On desktop it also exposes GitHub, LinkedIn and a Command utility that can reopen the terminal. Keep Download CV in the header on every route.
 
 ### Desktop
 
-The menu identifies Ben Hutchinson and Manchester, UK beside a bismuth-inspired square spiral shared with the favicon. Lavender wallpaper surrounds off-white windows. Bold Yellow identifies the active app and Orange identifies the primary action. A custom cursor supports precise pointing where available.
+The menu identifies Ben Hutchinson and Manchester, UK beside a bismuth-inspired square spiral shared with the favicon. Lavender wallpaper surrounds off-white windows. Bold Yellow identifies the active app and Orange identifies the primary action. A custom cursor supports precise pointing where available. Version the bismuth SVG favicon URL and supply a matching PNG fallback.
 
-Desktop and mobile open only About by default. About contains profile text only, with no links, study promotions or embedded actions. Keep the dock and, on capable screens, desktop shortcuts. Show the terminal with help immediately outside About. Remove the separate Command and CV launchers below About. Open Work through normal shell navigation or a direct link.
+Desktop opens two floating windows by default, About and Command. Place Command at the bottom right. Mobile opens About with an inline terminal below it. About contains profile text only, with no links, study promotions or embedded actions. Keep the dock and desktop shortcuts for all five applications, including Projects and Contact. Show the terminal with help immediately outside About. Remove the separate Command and CV launchers below About. Open Work through normal shell navigation or a direct link.
 
 There is no splash screen, boot sequence, loading bar, character selection, or artificial delay.
 
@@ -218,17 +218,19 @@ The Micro terminal may open Contact, but terminal use is optional.
 ### Operating-system shell
 
 - Desktop identity bar with the bismuth crystal mark, Ben Hutchinson, and Manchester, UK
-- Desktop with bounded draggable windows on capable viewports
-- Desktop dock with exactly five application controls, GitHub and LinkedIn.
+- All desktop windows, including Command, support bounded dragging. Visitors can resize them with a pointer or keyboard.
+- Desktop dock with five application controls, the Command utility, GitHub and LinkedIn. Mobile keeps exactly five apps.
 - Focused window rises above other windows
-- Minimize, maximize, close, and restore states
+- Work, Career, Projects and Contact launch maximized on desktop.
+- Maximize fills the entire workspace below the menu and above the dock. Restore returns to the previous floating size and position, constrained to the current workspace.
+- Minimize and close leave a recovery path in the dock.
 - Reset-layout action where windows can move
 - Window positions constrained to a recoverable visible area
 - Essential content unaffected by window position
 
 ### Micro terminal
 
-- The Micro terminal belongs to Desktop and starts open with help on desktop and mobile
+- The terminal starts open with help. Command is a movable, closable desktop window and an inline home utility on mobile.
 - Supports discoverable commands including career, work, projects, contact, cv, help and reset
 - Shows passive examples of what to type with short plain-language explanations
 - Never executes arbitrary code
@@ -307,7 +309,7 @@ The header, Contact and the `cv` command offer the same PDF.
 - Vite
 - CSS Modules and central design tokens
 - Motion for React through LazyMotion for bounded transitions
-- Native pointer events for window movement
+- Native pointer events for window movement and resizing, plus keyboard resizing
 - A reducer or small state machine for shell and application state
 - Vitest and React Testing Library for component behaviour
 - Playwright for end-to-end, responsive, accessibility, and hash-navigation coverage

@@ -10,6 +10,7 @@ function renderFrame(overrides: Partial<ComponentProps<typeof WindowFrame>> = {}
   const callbacks = {
     onFocus: vi.fn(),
     onPositionChange: vi.fn(),
+    onResize: vi.fn(),
     onClose: vi.fn(),
     onMinimize: vi.fn(),
     onMaximize: vi.fn(),
@@ -54,7 +55,7 @@ describe('WindowFrame', () => {
     const controls = [...frame.querySelectorAll('[data-window-control]')];
 
     expect(controls.map((control) => control.getAttribute('data-window-control')))
-      .toEqual(['minimize', 'maximize', 'close']);
+      .toEqual(['minimize', 'maximize', 'close', 'resize']);
     expect(screen.getByRole('button', { name: 'Close Work' })).toHaveAttribute('data-window-control', 'close');
     expect(screen.getByRole('button', { name: 'Minimize Work' })).toHaveAttribute('data-window-control', 'minimize');
     expect(screen.getByRole('button', { name: 'Maximize Work' })).toHaveAttribute('data-window-control', 'maximize');
@@ -67,11 +68,39 @@ describe('WindowFrame', () => {
     expect(callbacks.onMaximize).toHaveBeenCalledOnce();
   });
 
-  it('renames the final control to Restore while maximized', () => {
+  it('resizes from the trailing grip without dragging the window', () => {
+    const { onResize, onPositionChange } = renderFrame();
+    const grip = screen.getByRole('button', { name: 'Resize Work' });
+    const setPointerCapture = vi.fn();
+    Object.assign(grip, { setPointerCapture });
+    fireEvent.pointerDown(grip, { button: 0, pointerId: 4, clientX: 560, clientY: 440 });
+    expect(setPointerCapture).toHaveBeenCalledWith(4);
+    fireEvent.pointerMove(grip, { pointerId: 4, clientX: 610, clientY: 480 });
+    fireEvent.lostPointerCapture(grip, { pointerId: 4 });
+    expect(onResize).toHaveBeenCalledWith({ width: 530, height: 360 }, { x: 80, y: 120 });
+    expect(onPositionChange).not.toHaveBeenCalled();
+    onResize.mockClear();
+    fireEvent.pointerMove(grip, { pointerId: 4, clientX: 710, clientY: 480 });
+    expect(onResize).not.toHaveBeenCalled();
+  });
+
+  it('keeps the frame inside the workspace when resizing by keyboard near the bottom right', () => {
+    const { onResize } = renderFrame({ position: { x: 720, y: 480 } });
+    const grip = screen.getByRole('button', { name: 'Resize Work' });
+    fireEvent.keyDown(grip, { key: 'Enter' });
+    expect(onResize).not.toHaveBeenCalled();
+    fireEvent.keyDown(grip, { key: 'ArrowRight' });
+    expect(onResize).toHaveBeenLastCalledWith({ width: 490, height: 320 }, { x: 710, y: 480 });
+    fireEvent.keyDown(grip, { key: 'ArrowDown', shiftKey: true });
+    expect(onResize).toHaveBeenLastCalledWith({ width: 480, height: 360 }, { x: 720, y: 440 });
+  });
+
+  it('renames the maximize control to Restore while maximized', () => {
     renderFrame({ isMaximized: true });
 
     expect(screen.getByRole('button', { name: 'Restore Work' })).toHaveAttribute('data-window-control', 'maximize');
     expect(screen.queryByRole('button', { name: 'Maximize Work' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Resize Work' })).toBeNull();
   });
 
   it('allows pointer drag entry only through the title bar and isolates named controls', () => {
@@ -108,6 +137,8 @@ describe('WindowFrame', () => {
     expect(content).toHaveFocus();
     await user.tab();
     expect(screen.getByRole('button', { name: 'Body action' })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Resize Work' })).toHaveFocus();
   });
 
   it('keeps the content keyboard outline inside the clipped window boundary', async () => {

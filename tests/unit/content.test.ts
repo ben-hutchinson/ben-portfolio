@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 const canonicalMigrationSentence =
   'Migrated 50+ repositories to uv and ruff, reducing average build time by four minutes';
 
-const supportedAppIds: readonly AppId[] = ['about', 'work', 'career', 'projects', 'contact'];
+const supportedAppIds: readonly AppId[] = ['about', 'work', 'career', 'projects', 'contact', 'command'];
 const expectedCareerIds: readonly CareerStageId[] = ['graduate', 'observability', 'associate', 'skao'];
 const expectedProjectIds = ['trivialise', 'pokeleximon', 'safelog', 'taskmon', 'annot8', 'contour', 'retropie-console-hub', 'jotter'];
 const allowedCareerAccents = ['orange', 'yellow', 'blue', 'mint'];
@@ -98,8 +98,8 @@ function collectHrefs(value: unknown): string[] {
 
 describe('canonical portfolio content', () => {
   it('exports the locked app, career, and project ID contracts', () => {
-    expect(supportedAppIds).toEqual(['about', 'work', 'career', 'projects', 'contact']);
-    expect(WINDOW_APP_ORDER).toEqual(['about', 'work', 'career', 'projects', 'contact']);
+    expect(supportedAppIds).toEqual(['about', 'work', 'career', 'projects', 'contact', 'command']);
+    expect(WINDOW_APP_ORDER).toEqual(['about', 'work', 'career', 'projects', 'contact', 'command']);
     expect(expectedCareerIds).toEqual(['graduate', 'observability', 'associate', 'skao']);
   });
 

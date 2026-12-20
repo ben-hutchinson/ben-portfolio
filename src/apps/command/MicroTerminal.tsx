@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { usePortfolio } from '../../app/PortfolioContext';
 import type { CommandResult } from './commandRegistry';
 import { getCommandSuggestions } from './commandSuggestions';
@@ -14,7 +14,7 @@ const examples = [
 const listId = 'portfolio-command-suggestions';
 const optionId = (command: string) => `portfolio-command-option-${command.replace(/\s/g, '-')}`;
 
-export function MicroTerminal({ position }: { readonly position?: CSSProperties }) {
+export function MicroTerminal({ framed = false }: { readonly framed?: boolean }) {
   const { state, dispatch, commandFocusRequestId } = usePortfolio();
   const [input, setInput] = useState('');
   const [result, setResult] = useState<CommandResult | null>(null);
@@ -27,7 +27,7 @@ export function MicroTerminal({ position }: { readonly position?: CSSProperties 
   const suggestions = isOpen ? getCommandSuggestions(input) : [];
   const active = activeIndex === null ? undefined : suggestions[activeIndex];
   const activeId = active && optionId(active.command);
-  const visible = state.route.kind === 'desktop' && !(position && state.maximizedAppId);
+  const visible = framed || state.route.kind === 'desktop';
 
   function dismiss() {
     setIsOpen(false);
@@ -95,9 +95,9 @@ export function MicroTerminal({ position }: { readonly position?: CSSProperties 
   }
 
   return (
-    <aside className={styles.terminal} style={position} data-micro-terminal data-testid="micro-terminal"
+    <aside className={styles.terminal} data-framed={framed || undefined} data-micro-terminal data-testid="micro-terminal"
       aria-label="Portfolio command terminal">
-      <div className={styles.titleBar}><span aria-hidden="true">&gt;_</span> portfolio command</div>
+      {!framed && <div className={styles.titleBar}><span aria-hidden="true">&gt;_</span> portfolio command</div>}
       {isOpen ? (
         <div className={styles.matches}>
           <div ref={listRef} className={styles.options} id={listId} role="listbox" aria-label="Suggested portfolio commands">
