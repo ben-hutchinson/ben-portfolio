@@ -62,6 +62,8 @@ test.describe('PORT-011 accessible shell', () => {
     test.skip(testInfo.project.name !== 'Chromium', 'Desktop accessibility coverage runs in Chromium.');
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto('./#career');
+    const careerRange = page.getByRole('slider', { name: 'Career stage' });
+    await expect(careerRange).toBeVisible();
 
     await page.keyboard.press('Tab');
     await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeFocused();
@@ -84,7 +86,6 @@ test.describe('PORT-011 accessible shell', () => {
     });
     expect(headingOrderIsValid).toBe(true);
 
-    const careerRange = page.getByRole('slider', { name: 'Career stage' });
     await expect(careerRange).toHaveAttribute('aria-valuetext', '2022 — Technology Graduate');
     await careerRange.focus();
     await page.keyboard.press('ArrowRight');
