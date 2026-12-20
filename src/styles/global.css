@@ -37,7 +37,7 @@ button { cursor: pointer; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
 }
 
 ::selection { background: var(--color-yellow); color: var(--color-ink); }
