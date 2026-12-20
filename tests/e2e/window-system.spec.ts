@@ -39,6 +39,8 @@ test.describe('window system desktop', () => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('./#desktop');
+    // Reduced motion must not introduce a transition between workspace sizes.
+    await expect(page.locator('[data-desktop-windows]').locator('..')).toHaveCSS('transition-duration', '0s');
     const menu = (await page.getByRole('banner').boundingBox())!;
     const dock = (await page.getByRole('contentinfo').boundingBox())!;
     for (const title of ['About', 'Portfolio Command', 'Work', 'Career', 'Projects', 'Contact']) {
