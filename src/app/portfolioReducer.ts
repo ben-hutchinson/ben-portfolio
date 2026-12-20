@@ -1,3 +1,4 @@
+import type { WindowSize } from '../utils/windowGeometry';
 import type { AppId, CareerStageId, ProjectId } from '../data/models';
 import { isProjectId } from '../data/projects';
 import { isWorkId, type WorkId } from '../data/work';
@@ -18,6 +19,7 @@ export type PortfolioAction =
   | { type: 'MAXIMIZE_WINDOW'; appId: AppId }
   | { type: 'RESTORE_WINDOW'; appId: AppId }
   | { type: 'CLOSE_WINDOW'; appId: AppId }
+  | { type: 'RESIZE_WINDOW'; appId: AppId; size: WindowSize; position: Point }
   | { type: 'MOVE_WINDOW'; appId: AppId; position: Point }
   | { type: 'SELECT_CAREER_STAGE'; stageId: CareerStageId }
   | { type: 'SELECT_PROJECT'; projectId: ProjectId }
@@ -53,6 +55,7 @@ function appRoute(appId: AppId): PortfolioRoute {
       return { kind: 'projects' };
     case 'contact':
       return { kind: 'contact' };
+    case 'command':
     case 'about':
       return { kind: 'desktop' };
   }
@@ -88,6 +91,7 @@ function isInitialState(state: PortfolioState): boolean {
     && state.minimizedAppIds.length === 0
     && state.windowOrder.length === initial.windowOrder.length
     && state.windowOrder.every((value, index) => value === initial.windowOrder[index])
+    && Object.keys(state.windowSizes).length === 0
     && Object.keys(initial.windowPositions).every((appId) => {
       const id = appId as AppId;
       return state.windowPositions[id].x === initial.windowPositions[id].x
@@ -104,8 +108,13 @@ function openAndFocus(
   activeWorkId: WorkId | null = state.activeWorkId,
 ): PortfolioState {
   const openAppIds = addOnce(state.openAppIds, appId);
-  const minimizedAppIds = without(state.minimizedAppIds, appId);
-  const windowOrder = moveToEnd(state.windowOrder, appId);
+  // Switching apps must not implicitly restore a maximized page onto the desktop.
+  const previous = state.maximizedAppId;
+  const minimizePrevious = previous && previous !== appId && previous !== 'about' && previous !== 'command';
+  const minimizedAppIds = without(
+    minimizePrevious ? addOnce(state.minimizedAppIds, previous) : state.minimizedAppIds, appId,
+  );
+  const windowOrder = moveToEnd(minimizePrevious ? without(state.windowOrder, previous) : state.windowOrder, appId);
   const unchanged = routesEqual(state.route, route)
     && openAppIds === state.openAppIds
     && minimizedAppIds.length === state.minimizedAppIds.length
@@ -147,15 +156,14 @@ export function portfolioReducer(state: PortfolioState, action: PortfolioAction)
       const workId = action.route.kind === 'workDetail'
         ? action.route.workId
         : action.route.kind === 'work' ? null : state.activeWorkId;
-      const maximizedAppId = target === 'work' || target === 'projects' || state.maximizedAppId === target ? target : null;
-      return openAndFocus(state, target, action.route, maximizedAppId, projectId, workId);
+      return openAndFocus(state, target, action.route, target, projectId, workId);
     }
     case 'OPEN_APP': {
       const route = appRoute(action.appId);
       const projectId = action.appId === 'projects' ? null : state.activeProjectId;
       const workId = action.appId === 'work' ? null : state.activeWorkId;
       const { appId } = action;
-      const maximizedAppId = appId === 'work' || appId === 'projects' || state.maximizedAppId === appId ? appId : null;
+      const maximizedAppId = route.kind === 'desktop' ? null : appId;
       return openAndFocus(state, appId, route, maximizedAppId, projectId, workId);
     }
     case 'FOCUS_WINDOW': {
@@ -208,6 +216,18 @@ export function portfolioReducer(state: PortfolioState, action: PortfolioAction)
         minimizedAppIds,
         maximizedAppId: state.maximizedAppId === action.appId ? null : state.maximizedAppId,
         windowOrder,
+      };
+    }
+    case 'RESIZE_WINDOW': {
+      if (!state.openAppIds.includes(action.appId) || state.maximizedAppId === action.appId) return state;
+      const size = state.windowSizes[action.appId];
+      const position = state.windowPositions[action.appId];
+      if (size?.width === action.size.width && size.height === action.size.height
+        && position.x === action.position.x && position.y === action.position.y) return state;
+      return {
+        ...state,
+        windowSizes: { ...state.windowSizes, [action.appId]: action.size },
+        windowPositions: { ...state.windowPositions, [action.appId]: action.position },
       };
     }
     case 'MOVE_WINDOW': {

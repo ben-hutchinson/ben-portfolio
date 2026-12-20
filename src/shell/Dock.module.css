@@ -62,3 +62,5 @@
 @container (width < 300px) {
   .appButton { flex-basis: 58px; }
 }
+.utilityLinks .appButton { min-width: 46px; padding: 6px; justify-content: center; }
+.utilityLinks .appButton svg { width: 30px; height: 30px; }

@@ -1,4 +1,5 @@
 import type { AppId, CareerStageId, ProjectId } from '../data/models';
+import type { WindowSize } from '../utils/windowGeometry';
 import type { WorkId } from '../data/work';
 
 export interface Point {
@@ -22,6 +23,7 @@ export interface PortfolioState {
   readonly minimizedAppIds: readonly AppId[];
   readonly maximizedAppId: AppId | null;
   readonly windowOrder: readonly AppId[];
+  readonly windowSizes: Readonly<Partial<Record<AppId, WindowSize>>>;
   readonly windowPositions: Readonly<Record<AppId, Point>>;
   readonly activeCareerStageId: CareerStageId;
   readonly activeProjectId: ProjectId | null;
@@ -29,6 +31,7 @@ export interface PortfolioState {
 }
 
 export const DEFAULT_WINDOW_POSITIONS: Readonly<Record<AppId, Point>> = {
+  command: { x: 0, y: 0 },
   about: { x: 220, y: 300 },
   work: { x: 650, y: 36 },
   career: { x: 72, y: 104 },
@@ -39,11 +42,12 @@ export const DEFAULT_WINDOW_POSITIONS: Readonly<Record<AppId, Point>> = {
 export function createInitialPortfolioState(): PortfolioState {
   return {
     route: { kind: 'desktop' },
-    openAppIds: ['about'],
+    openAppIds: ['about', 'command'],
     focusedAppId: 'about',
     minimizedAppIds: [],
     maximizedAppId: null,
-    windowOrder: ['about'],
+    windowOrder: ['command', 'about'],
+    windowSizes: {},
     windowPositions: DEFAULT_WINDOW_POSITIONS,
     activeCareerStageId: 'graduate',
     activeProjectId: null,

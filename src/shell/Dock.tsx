@@ -1,3 +1,4 @@
+import { DESKTOP_QUERY, useMediaQuery } from '../hooks/useMediaQuery';
 import { AppIcon } from './AppIcon';
 import { usePortfolio } from '../app/PortfolioContext';
 import type { AppId } from '../data/models';
@@ -16,6 +17,7 @@ const apps: readonly { readonly label: string; readonly appId: AppId; readonly r
 const linkedIn = externalLinks[1];
 const github = externalLinks[2];
 export function Dock() {
+  const desktop = useMediaQuery(DESKTOP_QUERY);
   const { state, dispatch } = usePortfolio();
 
   return (
@@ -54,6 +56,14 @@ export function Dock() {
         })}
       </div>
       <div className={styles.utilityLinks}>
+        {desktop && <button type="button" className={styles.appButton}
+          aria-label="Portfolio Command" title="Portfolio Command"
+          aria-pressed={state.focusedAppId === 'command'}
+          data-dock-app-id="command"
+          data-state={state.minimizedAppIds.includes('command') ? 'minimized' : state.openAppIds.includes('command') ? 'open' : 'closed'}
+          onClick={() => dispatch({ type: 'OPEN_APP', appId: 'command' })}>
+          <AppIcon appId="command" />
+        </button>}
         <a href={github.href} target="_blank" rel="noopener noreferrer"><UtilityIcon kind="github" />GitHub</a>
         <a href={linkedIn.href} target="_blank" rel="noopener noreferrer"><UtilityIcon kind="linkedin" />LinkedIn</a>
       </div>

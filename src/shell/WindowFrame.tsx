@@ -1,9 +1,9 @@
 import { AppIcon } from './AppIcon';
-import type { JSX, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
+import { useRef, type JSX, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import type { AppId } from '../data/models';
 import type { Point } from '../app/portfolioState';
 import { useWindowDrag } from '../hooks/useWindowDrag';
-import { constrainWindowSize, type WindowSize, type WindowWorkArea } from '../utils/windowGeometry';
+import { clampWindowPosition, constrainWindowSize, type WindowSize, type WindowWorkArea } from '../utils/windowGeometry';
 import styles from './WindowFrame.module.css';
 
 export interface WindowFrameProps {
@@ -21,6 +21,7 @@ export interface WindowFrameProps {
   readonly dragEnabled: boolean;
   readonly onFocus: () => void;
   readonly onPositionChange: (position: Point) => void;
+  readonly onResize?: (size: WindowSize, position: Point) => void;
   readonly onClose: () => void;
   readonly onMinimize: () => void;
   readonly onMaximize: () => void;
@@ -41,12 +42,18 @@ export function WindowFrame({
   dragEnabled,
   onFocus,
   onPositionChange,
+  onResize,
   onClose,
   onMinimize,
   onMaximize,
 }: WindowFrameProps): JSX.Element {
   const titleId = `window-title-${appId}`;
   const constrainedSize = constrainWindowSize(size, workArea);
+  const start = useRef<{ pointerId: number; x: number; y: number; size: WindowSize; position: Point } | null>(null);
+  function resize(width: number, height: number, origin: Point) {
+    const next = constrainWindowSize({ width: Math.max(360, width), height: Math.max(260, height) }, workArea);
+    onResize?.(next, clampWindowPosition(origin, position, next, workArea));
+  }
   const drag = useWindowDrag({
     appId,
     position,
@@ -133,6 +140,32 @@ export function WindowFrame({
       >
         {children}
       </div>
+      {dragEnabled && !isMaximized && onResize && (
+        <button type="button" className={styles.resize} aria-label={`Resize ${title}`}
+          data-window-control="resize" title="Drag or use the arrow keys to resize"
+          onPointerDown={(event) => {
+            if (event.button !== 0) return;
+            event.currentTarget.setPointerCapture(event.pointerId);
+            start.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, position, size: constrainedSize };
+          }}
+          onPointerMove={(event) => {
+            const from = start.current;
+            if (!from || from.pointerId !== event.pointerId) return;
+            resize(from.size.width + event.clientX - from.x, from.size.height + event.clientY - from.y, from.position);
+          }}
+          onLostPointerCapture={() => { start.current = null; }}
+          onKeyDown={(event) => {
+            const step = event.shiftKey ? 40 : 10;
+            const dx = event.key === 'ArrowLeft' ? -step : event.key === 'ArrowRight' ? step : 0;
+            const dy = event.key === 'ArrowUp' ? -step : event.key === 'ArrowDown' ? step : 0;
+            if (!dx && !dy) return;
+            event.preventDefault();
+            resize(constrainedSize.width + dx, constrainedSize.height + dy, position);
+          }}
+        >
+          <svg width="16" height="16" aria-hidden="true"><path d="M2 14L14 2M9 14l5-5" stroke="currentColor" strokeWidth="2" /></svg>
+        </button>
+      )}
     </section>
   );
 }

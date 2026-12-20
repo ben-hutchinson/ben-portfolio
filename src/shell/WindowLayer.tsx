@@ -15,9 +15,10 @@ import { clampWindowPosition, type WindowSize, type WindowWorkArea } from '../ut
 import { WindowFrame } from './WindowFrame';
 import styles from './WindowLayer.module.css';
 
-export const WINDOW_APP_ORDER = ['about', 'work', 'career', 'projects', 'contact'] as const;
+export const WINDOW_APP_ORDER = ['about', 'work', 'career', 'projects', 'contact', 'command'] as const;
 
 const WINDOW_TITLES: Readonly<Record<AppId, string>> = {
+  command: 'Portfolio Command',
   about: 'About',
   work: 'Work',
   career: 'Career',
@@ -26,15 +27,18 @@ const WINDOW_TITLES: Readonly<Record<AppId, string>> = {
 };
 
 const WINDOW_SIZES: Readonly<Record<AppId, WindowSize>> = {
+  command: { width: 460, height: 370 },
   about: { width: 520, height: 360 },
   work: { width: 1040, height: 650 },
   career: { width: 1080, height: 650 },
-  projects: { width: 520, height: 320 },
-  contact: { width: 480, height: 300 },
+  projects: { width: 1040, height: 650 },
+  contact: { width: 760, height: 600 },
 };
 
 function appContent(appId: AppId, state: PortfolioState, returnProjectId: ProjectId | null): ReactNode {
   switch (appId) {
+    case 'command':
+      return <MicroTerminal framed />;
     case 'about':
       return <AboutApp />;
     case 'work':
@@ -48,37 +52,26 @@ function appContent(appId: AppId, state: PortfolioState, returnProjectId: Projec
   }
 }
 
-function windowSize(appId: AppId, state: PortfolioState): WindowSize {
-  if (appId === 'projects' && (state.route.kind === 'projects' || state.route.kind === 'project')) {
-    return { width: 1040, height: 650 };
-  }
-  if (appId === 'contact' && state.route.kind === 'contact') return { width: 760, height: 600 };
-  return WINDOW_SIZES[appId];
-}
-
-// Reserve the shortcut rail and share the remaining width between About and Command.
-function homeLayout(area: WindowWorkArea) {
-  const width = Math.max(0, Math.min(1120, area.width - 134));
-  const left = (area.width - width + 86) / 2;
-  const aboutWidth = Math.round((width - 28) * .55);
-  return { left, aboutWidth, terminalWidth: width - aboutWidth - 28 };
-}
-
-// Untouched windows follow the available canvas. Only user moves write coordinates.
 function windowLayout(appId: AppId, state: PortfolioState, area: WindowWorkArea) {
-  let size = windowSize(appId, state);
-  let origin = DEFAULT_WINDOW_POSITIONS[appId];
+  const commandWidth = Math.min(460, Math.max(360, area.width * .39));
+  const aboutWidth = Math.min(620, Math.max(360, area.width - commandWidth - 158));
+  const preferred = appId === 'about'
+    ? { width: aboutWidth, height: 500 }
+    : appId === 'command' ? { ...WINDOW_SIZES.command, width: commandWidth } : WINDOW_SIZES[appId];
+  const floating = {
+    width: Math.min(preferred.width, Math.max(0, area.width - 140)),
+    height: Math.min(preferred.height, Math.max(0, area.height - 32)),
+  };
+  const size = state.windowSizes[appId] ?? floating;
+  const origin = appId === 'command'
+    ? { x: area.width - size.width - 6, y: area.height - size.height - 6 }
+    : {
+        x: appId === 'about'
+          ? Math.max(110, (area.width - commandWidth - size.width + 80) / 2)
+          : (area.width + 100 - size.width) / 2,
+        y: (area.height - size.height) / 2,
+      };
   const saved = state.windowPositions[appId];
-  if (appId === 'about') {
-    const { left, aboutWidth: width } = homeLayout(area);
-    const height = Math.min(500, Math.max(340, area.height - 60));
-    size = { width, height };
-    origin = { x: left, y: Math.max(0, (area.height - height) / 2) };
-  }
-  if (appId === 'career' || appId === 'contact') {
-    const side = Math.min(120, Math.max(0, area.width - size.width));
-    origin = { x: (area.width + side - size.width) / 2, y: (area.height - size.height) / 2 };
-  }
   const candidate = saved === DEFAULT_WINDOW_POSITIONS[appId] ? origin : saved;
   return { size, position: clampWindowPosition(candidate, origin, size, area) };
 }
@@ -127,20 +120,21 @@ export function WindowLayer({ expandedSection = false }: { readonly expandedSect
   const previousMaximizedRef = useRef<AppId | null>(state.maximizedAppId);
   const pendingFocusFallbackRef = useRef<AppId | null>(null);
   const [workArea, setWorkArea] = useState<WindowWorkArea>(() => getWorkArea(null));
-  const home = homeLayout(workArea);
   const desktopCapable = useMediaQuery(DESKTOP_QUERY);
   stateRef.current = state;
 
   const desktopCapableRef = useRef(desktopCapable);
   desktopCapableRef.current = desktopCapable;
-  const allVisibleIds = visibleAppIds(state);
+  const allVisibleIds = visibleAppIds(state).filter((id) =>
+    id !== 'command' || (desktopCapable && (!expandedSection || state.maximizedAppId === 'command')));
+  const mobileFocus = state.focusedAppId === 'command' ? 'about' : state.focusedAppId;
   const activeRouteAppId = routeAppId(state);
   const renderedAppIds = activeRouteAppId === null
     ? allVisibleIds
     : [activeRouteAppId, ...allVisibleIds.filter((appId) => appId !== activeRouteAppId)];
   const activeDisplayedIds = desktopCapable && !expandedSection
     ? allVisibleIds
-    : allVisibleIds.filter((appId) => appId === state.focusedAppId).slice(0, 1);
+    : allVisibleIds.filter((appId) => appId === (desktopCapable ? state.focusedAppId : mobileFocus)).slice(0, 1);
   const displayedIds = activeDisplayedIds.length > 0
     ? activeDisplayedIds
     : desktopCapable ? activeDisplayedIds : allVisibleIds.slice(0, 1);
@@ -165,15 +159,15 @@ export function WindowLayer({ expandedSection = false }: { readonly expandedSect
     });
     observer.observe(element);
     return () => observer.disconnect();
-  }, [desktopCapable]);
+  }, [desktopCapable, expandedSection]);
 
   useLayoutEffect(() => {
     const frames = layerRef.current?.querySelectorAll<HTMLElement>('[data-window-id]') ?? [];
     for (const frame of frames) {
-      const isInactiveSingleApp = !desktopCapable && frame.dataset.windowId !== state.focusedAppId;
+      const isInactiveSingleApp = !desktopCapable && frame.dataset.windowId !== mobileFocus;
       frame.style.display = isInactiveSingleApp ? 'none' : '';
     }
-  }, [desktopCapable, state.focusedAppId, state.openAppIds, state.minimizedAppIds]);
+  }, [desktopCapable, mobileFocus, state.openAppIds, state.minimizedAppIds]);
 
   const lastProject = useRef<ProjectId | null>(null);
   useLayoutEffect(() => {
@@ -219,7 +213,7 @@ export function WindowLayer({ expandedSection = false }: { readonly expandedSect
 
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
+      if (event.defaultPrevented || event.key !== 'Escape') return;
       const maximizedAppId = stateRef.current.maximizedAppId;
       if (maximizedAppId === null || !(event.target instanceof Node)) return;
       const frame = document.querySelector(`[data-window-id="${maximizedAppId}"]`);
@@ -258,12 +252,13 @@ export function WindowLayer({ expandedSection = false }: { readonly expandedSect
             size={size}
             workArea={workArea}
             zIndex={state.windowOrder.indexOf(appId) + 1}
-            isFocused={state.focusedAppId === appId}
+            isFocused={(desktopCapable ? state.focusedAppId : mobileFocus) === appId}
             isMaximized={isMaximized}
             fillsWorkspace={expandedSection && isMaximized}
             dragEnabled={desktopCapable}
             onFocus={() => dispatch({ type: 'FOCUS_WINDOW', appId })}
             onPositionChange={(position) => dispatch({ type: 'MOVE_WINDOW', appId, position })}
+            onResize={(size, position) => dispatch({ type: 'RESIZE_WINDOW', appId, size, position })}
             onClose={() => hideWindow(appId, 'CLOSE_WINDOW')}
             onMinimize={() => hideWindow(appId, 'MINIMIZE_WINDOW')}
             onMaximize={() => {
@@ -287,10 +282,7 @@ export function WindowLayer({ expandedSection = false }: { readonly expandedSect
           Reset layout
         </button>
       </div>}
-      <MicroTerminal position={desktopCapable ? {
-        left: home.left + home.aboutWidth + 28,
-        width: home.terminalWidth,
-      } : undefined} />
+      {!desktopCapable && <MicroTerminal />}
     </div>
   );
 }

@@ -10,7 +10,7 @@ The portfolio is a modern operating-system interface built from semantic web con
 
 The operating system is the primary visual language. It is not a replica of a real desktop environment and not a wrapper around a conventional portfolio page. The Desktop, windows, five applications, identity bar, dock, and Micro terminal form one coherent product.
 
-Career is a distinct application inside that system. It may maximize to occupy the work area, but the shell remains visible and understandable. Its kinetic colour and typography are allowed to be more expressive than the desktop because it represents movement over time.
+Career is a distinct application inside that system. It opens maximized on desktop with the menu and dock still visible. Its kinetic colour and typography are allowed to be more expressive than the desktop because it represents movement over time.
 
 ## 2. Design Principles
 
@@ -73,13 +73,13 @@ The desktop shell contains:
 1. Menu bar
 2. Work area
 3. Desktop shortcuts
-4. Initial About window
+4. Initial About and Command windows
 5. Application layer
 6. Dock
 
 ### Menu bar
 
-The menu bar remains at the top of the shell. Share the stepped square spiral between menu and favicon. Use a sharply outlined, high-contrast custom cursor for fine pointers with native fallbacks. Preserve meaningful text, zoom and drag affordances.
+The menu bar remains at the top of the shell. Share the stepped square spiral between menu and favicon. Version the SVG favicon URL to refresh cached icons. Include a matching PNG fallback under the GitHub Pages base path. Use a sharply outlined, high-contrast custom cursor for fine pointers with native fallbacks. Preserve meaningful text, zoom and drag affordances.
 
 The menu shows the bismuth crystal mark, Ben Hutchinson and Manchester, UK. Always include Download CV in the header. Hide the location on phones.
 
@@ -97,6 +97,7 @@ Required items:
 
 Utility actions:
 
+- Command on desktop to focus, restore or reopen the terminal
 - GitHub
 - LinkedIn
 
@@ -104,11 +105,11 @@ About returns to `#desktop`. The dock provides a predictable recovery path when 
 
 ### Desktop shortcuts
 
-Desktop shortcuts provide a secondary path. Use the same recognisable app silhouettes in shortcut tiles, the dock and title bars.
+Desktop shortcuts provide a secondary path to About, Work, Career, Projects and Contact. Use the same recognisable app silhouettes in shortcut tiles, the dock and title bars.
 
 ### Default composition
 
-On the default route, open only About at every size. Do not render a Work preview. Reserve space for desktop shortcuts on capable screens, the dock and the open terminal. Keep the terminal outside About. Keep the CV link in the header and omit the Command launcher. Keep dragging optional and honour direct app and detail routes.
+On desktop, float About and Command on the default route. Place Command at the bottom right, clear of the dock. Keep all five shortcuts and both title bars reachable. On compact screens, use one About window with the terminal in flow beneath it. Keep the CV link in the header. Keep dragging optional and honour direct app and detail routes.
 
 ## 6. Window System
 
@@ -130,7 +131,10 @@ The traffic controls borrow the general idea of close, minimize, and maximize wi
 - Focusing a window raises its stack order.
 - Closing hides the window but preserves a dock route.
 - Minimizing returns it to the dock.
-- Maximizing fills the work area between menu bar and dock.
+- All desktop windows share pointer and keyboard resize controls. Keep the control labelled and visibly focusable. Arrow keys adjust size when the resize control has focus.
+- Work, Career, Projects and Contact launch maximized on desktop, whether opened through the shell, a command or a direct route.
+- Maximize any window edge to edge, including About and Command. Leave no wallpaper gutter between the window and the menu, dock or viewport edges.
+- Restore the preceding floating bounds. For a first launch in maximized mode, use sensible default floating bounds. Revalidate the size and position when the viewport changes.
 - Escape exits a maximized application when focus is inside it.
 - Reset Layout restores the intentional default positions.
 
@@ -140,7 +144,7 @@ Window movement is an enhancement. Keyboard users can focus, open, close, minimi
 
 - At least the full title bar remains recoverable.
 - Windows cannot be permanently moved outside the shell.
-- Shell resize revalidates positions.
+- Shell resize revalidates positions and dimensions.
 - Arbitrary positions do not persist across breakpoints.
 - Layout persistence is omitted from the initial release.
 
@@ -161,7 +165,7 @@ Career can open from:
 - Micro terminal
 - Direct #career hash
 
-The application opens in a large focused window. The user may maximize, minimize, or close it.
+The application opens maximized on desktop. Visitors can restore, resize, minimize or close it.
 
 ### Layout
 
@@ -259,7 +263,7 @@ Contact is deliberately simple. It surfaces direct external actions with obvious
 
 ### Micro terminal
 
-The Micro terminal is a permanent Desktop utility. Show help as soon as Desktop opens, without stealing focus or opening a phone keyboard. Supported commands include
+Command uses the shared desktop window controls and can be moved, resized, maximized, restored, minimized or closed. Its dock utility remains available after close. Compact layouts keep the inline terminal and five-app dock. Show help as soon as Desktop opens, without stealing focus or opening a phone keyboard. Supported commands include
 
 - help
 - about
@@ -283,7 +287,7 @@ Keep help, choices and results in the terminal layout. Do not use a floating lis
 ### Desktop from 1000 pixels with a fine pointer
 
 - Full menu bar
-- Only About opens initially. Additional windows can appear when requested.
+- About and Command open as floating windows initially.
 - Dragging enabled
 - Dock spans the bottom edge
 - Career uses two-column content
@@ -383,7 +387,8 @@ PortfolioRoot
       DesktopShortcuts
       WindowLayer
         ApplicationWindow
-      MicroTerminal
+        CommandWindow (desktop)
+      MicroTerminal (compact home)
     Dock
     LiveRegion
 
@@ -405,7 +410,7 @@ Use one reducer for:
 - Focused window
 - Minimized windows
 - Maximized window
-- Desktop window positions
+- Desktop floating positions and sizes for each window, retained across maximize and restore
 - Active career stage
 - Active project
 - activeWorkId
@@ -476,7 +481,7 @@ Components render these models. They do not own canonical copy.
 - Lavender, paper, ink, orange, and yellow dominate the shell.
 - Hard shadows and crisp borders create tactility.
 - Body copy is comfortably readable at production scale.
-- The default desktop opens only About at every size.
+- Desktop opens About and Command. Compact layouts open About with the terminal inline.
 - Career.app feels bolder while remaining part of the same product.
 - About contains no links or promotions. The Work catalogue treats all three professional studies equally.
 - Mobile uses the application metaphor without overlapping chaos.

@@ -3,7 +3,7 @@ import { DESKTOP_QUERY, useMediaQuery } from '../hooks/useMediaQuery';
 import { WindowLayer } from './WindowLayer';
 import styles from './Desktop.module.css';
 
-const SHORTCUT_APP_IDS: readonly DesktopShortcutAppId[] = ['about', 'career', 'work'];
+const SHORTCUT_APP_IDS: readonly DesktopShortcutAppId[] = ['about', 'career', 'work', 'projects', 'contact'];
 
 export function Desktop({ expandedSection }: { readonly expandedSection: boolean }) {
   const showShortcuts = useMediaQuery(DESKTOP_QUERY);
