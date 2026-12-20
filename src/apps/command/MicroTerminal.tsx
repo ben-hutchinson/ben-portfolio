@@ -50,17 +50,37 @@ export function MicroTerminal({ framed = false }: { readonly framed?: boolean })
     const list = listRef.current;
     if (!list) return;
     const option = activeId && document.getElementById(activeId);
-    if (!option) list.scrollTop = 0;
-    else if (option.offsetTop < list.scrollTop) list.scrollTop = option.offsetTop;
-    else if (option.offsetTop + option.offsetHeight > list.scrollTop + list.clientHeight) {
-      list.scrollTop = option.offsetTop + option.offsetHeight - list.clientHeight;
-    }
     const terminal = list.closest('aside');
-    const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
-    const target = terminal && terminal.getBoundingClientRect().height <= viewportHeight
-      ? terminal : inputRef.current?.form;
-    const frame = requestAnimationFrame(() => target?.scrollIntoView?.({ block: 'nearest' }));
-    return () => cancelAnimationFrame(frame);
+    const field = inputRef.current;
+    const viewport = window.visualViewport;
+    const revealSelection = () => {
+      if (document.activeElement !== field) return;
+      if (!option) list.scrollTop = 0;
+      else if (option.offsetTop < list.scrollTop) list.scrollTop = option.offsetTop;
+      else if (option.offsetTop + option.offsetHeight > list.scrollTop + list.clientHeight) {
+        list.scrollTop = option.offsetTop + option.offsetHeight - list.clientHeight;
+      }
+      const height = viewport?.height ?? window.innerHeight;
+      const target = terminal && terminal.getBoundingClientRect().height <= height
+        ? terminal : field?.form;
+      target?.scrollIntoView?.({ block: 'nearest' });
+    };
+
+    // Font swaps and the mobile keyboard can change the layout after the first paint.
+    let frame = requestAnimationFrame(() => {
+      revealSelection();
+      frame = requestAnimationFrame(revealSelection);
+    });
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(revealSelection) : null;
+    observer?.observe(list);
+    if (option) observer?.observe(option);
+    if (terminal?.parentElement) observer?.observe(terminal.parentElement);
+    viewport?.addEventListener('resize', revealSelection);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      viewport?.removeEventListener('resize', revealSelection);
+    };
   }, [activeId, input, isOpen]);
 
   if (!visible) return null;
