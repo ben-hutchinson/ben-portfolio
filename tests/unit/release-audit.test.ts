@@ -24,7 +24,7 @@ const darwinVisualBaselines = {
 const linuxVisualBaselines = {
   'career-1440x1000.png': '2913f31b6677d3c03a84166978602ea013c1fecac60264b3db463e9add11a8c9',
   'career-390x844.png': '5b5a45b6123b4cb326fe8336538002d3a1a4493c6fd5a07344e321827f998fca',
-  'desktop-1440x1000.png': 'dfcf315164df7a73e33cbc74e221a6c5c031c5352c1cbd0c44df248a3dc28430',
+  'desktop-1440x1000.png': 'a1d35e566ea5582c4c42e5d9d07224602c643239c7bcb1120dcc950bc222b192',
   'desktop-390x844.png': '84c5e5b273b3d475599025c1ecf0e6f294c6c7f6782af9336348960e4f071614',
 } as const;
 const approvedActionPins = [
